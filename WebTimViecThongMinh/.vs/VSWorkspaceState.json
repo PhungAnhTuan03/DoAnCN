@@ -1,0 +1,18 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\Areas",
+    "\\Areas\\Company",
+    "\\Areas\\Company\\Controllers",
+    "\\Areas\\User",
+    "\\Areas\\User\\Views",
+    "\\Areas\\User\\Views\\Home",
+    "\\Controllers",
+    "\\Models",
+    "\\Views",
+    "\\Views\\Home",
+    "\\Views\\Shared"
+  ],
+  "SelectedNode": "\\Models\\ApplicationUser.cs",
+  "PreviewInSolutionExplorer": false
+}

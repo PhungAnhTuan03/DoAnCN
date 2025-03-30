@@ -1,0 +1,60 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "";
+}
+<h1>@ViewData["Title"]</h1>
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">   
+            <div class="form-group">
+                <input id="Input_Role" name="Input.Role" type="hidden"></input>
+                <label asp-for="Input.Role" asp-items="@Model.Input.RoleList" class="control-label" style="font-weight: bold;"></label>
+                <ul class="nav nav-tabs">
+                    <li asp-for="Input.Role" class="nav-item">
+                        <a class="nav-link active" id="userTab" data-toggle="tab" href="#user" onclick="onRoleTabChange('User')">User</a>
+                    </li>
+                    <li asp-for="Input.Role" class="nav-item">
+                        <a class="nav-link" id="companyTab" data-toggle="tab" href="#company" onclick="onRoleTabChange('Company')">Company</a>
+                    </li>
+@*                      <li asp-for="Input.Role" class="nav-item">
+                        <a class="nav-link" id="adminTab" data-toggle="tab" href="#Admin" onclick="onRoleTabChange('Admin')">Admin</a>
+                    </li> *@
+                </ul>
+                <span asp-validation-for="Input.Role" class="text-danger"></span>
+            </div>
+            <h1>Tạo tài khoản mới</h1>
+            <!-- Các trường nhập dữ liệu cho Tài khoản mới -->
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.FullName" class="form-control" autocomplete="username" aria-required="true" placeholder="YourNameOrYourCompanyName" />
+                <label asp-for="Input.FullName">FullName</label>
+                <span asp-validation-for="Input.FullName" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <label asp-for="Input.Email">Email</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label asp-for="Input.Password">Password</label>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Đăng ký</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function onRoleTabChange(role) {
+        document.getElementById("Input_Role").value = role;
+    }
+</script>

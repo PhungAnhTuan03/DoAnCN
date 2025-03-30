@@ -1,0 +1,82 @@
+﻿@model WebTimViecThongMinh.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Thông tin công ty";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-xxl py-5 bg-dark page-header mb-5">
+    <div class="container my-5 pt-5 pb-4">
+        <h1 class="display-3 text-white mb-3 animated slideInDown">Company Details</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb text-uppercase">
+                <li class="breadcrumb-item"><a href="/Home">Home</a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page">Company Details</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
+    <div class="container">
+        <div class="row gy-5 gx-4">
+            <div class="col-lg-8">
+                <!-- Company Information -->
+                <div class="d-flex align-items-center mb-5">
+                    <img class="flex-shrink-0 img-fluid border rounded" src="@Model.image_url" alt="Company Logo" style="width: 80px; height: 80px;">
+                    <div class="text-start ps-4">
+                        <h3 class="mb-3">@Model.company_name</h3>
+                        <span class="text-truncate me-3"><i class="fa fa-envelope text-primary me-2"></i>@Model.Email</span>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <h4 class="mb-3">Thông tin nhà tuyển dụng</h4>
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <label class="labels">Tên công ty</label>
+                            <div class="form-control">@Model.company_name</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="labels">Số điện thoại công ty</label>
+                            <div class="form-control">@Model.contact_no</div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="labels">Website công ty</label>
+                            <div class="form-control">@Model.website</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="labels">Tên cá nhân</label>
+                            <div class="form-control">@Model.fullname</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="labels">Số điện thoại cá nhân</label>
+                            <div class="form-control">@Model.mobile_no</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="labels">Vị trí công tác</label>
+                            <div class="form-control">@Model.position_title</div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="labels">Địa chỉ công ty</label>
+                            <div class="form-control">@Model.address</div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="labels">Giới thiệu về công ty</label>
+                            <textarea class="form-control" rows="6">@Model.introduce_company</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="bg-light rounded p-5 mb-4 wow slideInUp" data-wow-delay="0.1s">
+                    <h4 class="mb-4">Thông tin liên hệ</h4>
+                    <p><i class="fa fa-envelope text-primary me-2"></i>@Model.Email</p>
+                    <p><i class="fa fa-phone text-primary me-2"></i>@Model.contact_no</p>
+                    <p><i class="fa fa-globe text-primary me-2"></i>@Model.website</p>
+                    <p><i class="fa fa-map-marker text-primary me-2"></i>@Model.address</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Net.Http.Headers;
 using WebTimViecThongMinh.Areas.Identity.Pages.Account;
 using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
@@ -40,7 +41,7 @@ builder.Services.AddScoped<IVnPayService, VnPayService>();
 builder.Services.ConfigureApplicationCookie(options => {
     options.LoginPath = $"/Identity/Account/Login";
     options.LogoutPath = $"/Identity/Account/Logout";
-    options.LogoutPath = $"/Identity/Account/AccessDenied";
+    options.AccessDeniedPath = $"/Identity/Account/AccessDenied";
 });
 
 
@@ -56,16 +57,21 @@ builder.Services.Configure<FormOptions>(options =>
 
 
 //Cau hình session
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
-
-
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        dbContext.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogWarning(ex, "Database migration was skipped because the database is unavailable.");
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -80,12 +86,17 @@ else
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        const int durationInSeconds = 60 * 60 * 24 * 30;
+        ctx.Context.Response.Headers[HeaderNames.CacheControl] =
+            $"public,max-age={durationInSeconds}";
+    }
+});
 
 app.UseRouting();
-
-//dat truoc use routing
-app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();

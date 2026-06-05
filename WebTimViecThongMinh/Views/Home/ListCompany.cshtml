@@ -1,70 +1,41 @@
-﻿@model IEnumerable<WebTimViecThongMinh.Models.ApplicationUser>
+@model IEnumerable<WebTimViecThongMinh.Models.ApplicationUser>
 @{
-    ViewData["Title"] = "ListCompany";
+    ViewData["Title"] = "Danh sách công ty";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="container-xxl py-5 bg-dark page-header mb-5">
-    <div class="container my-5 pt-5 pb-4">
-        <h1 class="display-3 text-white mb-3 animated slideInDown">Company Details</h1>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb text-uppercase">
-                <li class="breadcrumb-item"><a href="/Home">Home</a></li>
-                <li class="breadcrumb-item text-white active" aria-current="page">Company Details</li>
-            </ol>
-        </nav>
-    </div>
-</div>
-<div class="container-fluid py-5">
-    <div class="container">
-        <h1 class="text-center mb-5 wow fadeInUp" data-wow-delay="0.1s">Quản lý nhà tuyển dụng</h1>
-        <div class="tab-class text-center wow fadeInUp" data-wow-delay="0.3s">
-            <ul class="nav nav-pills d-inline-flex justify-content-center border-bottom mb-5">
-                <li class="nav-item">
-                    <a class="d-flex align-items-center text-start mx-3 ms-0 pb-3 active" data-bs-toggle="pill" href="#tab-1">
-                        <h6 class="mt-n1 mb-0">Tất cả</h6>
-                    </a>
-                </li>
-            </ul>
 
-            <div class="tab-content">
-                <div id="tab-1" class="tab-pane fade show p-0 active">
-                    <div class="row">
-                        @foreach (var user in Model)
-                        {
-                            <div class="col-12 col-md-6">
-                                <div class="job-item p-4 mb-4">
-                                    <div class="row g-4">
-                                        <div class="col-8 d-flex align-items-center">
-                                            <div class="image-container" style="width: 80px; height: 80px; overflow: hidden;">
-                                                <img class="flex-shrink-0 img-fluid border rounded-circle" src="@user.image_url" alt="Company Avatar">
-                                            </div>
-                                            <div class="text-start ps-4">
-                                                <h5 class="mb-3 text-dark">@user.company_name</h5>
-                                                <span class="d-block"><i class="fa fa-user text-primary me-2"></i>@user.fullname</span>
-                                                @* <span class="d-block"><i class="fa fa-envelope text-primary me-2"></i>@user.Email</span> *@
-                                                <span class="d-block"><i class="fa fa-envelope text-primary me-2"></i>@user.category</span>
-                                                <span class="d-block"><i class="fa fa-phone text-primary me-2"></i>@user.mobile_no</span>
-                                            </div>
-                                        </div>
-                                        <div class="col-4 d-flex flex-column align-items-start align-items-md-end justify-content-center">
-                                            <div class="d-flex mb-3">
-                                                <a class="btn btn-primary" href="/Home/DetailsCompany/@user.Id">Chi tiết</a>
-                                            </div>
-                                            <small class="text-truncate">
-                                                <i class="far fa-calendar-alt text-primary me-2"></i>
-                                                Ngày đăng ký: @user.create_at
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
+<section class="mochi-page">
+    <div class="container">
+        <div class="mochi-page-head text-center">
+            <div class="mochi-badge"><i class="fas fa-building"></i> Nhà tuyển dụng</div>
+            <h1>Danh sách công ty</h1>
+            <p class="text-muted mb-0">Khám phá công ty đang tuyển dụng và xem nhanh các vị trí họ đã đăng.</p>
+        </div>
+
+        <div class="mochi-company-grid">
+            @foreach (var user in Model)
+            {
+                <article class="mochi-company-card mochi-card">
+                    <div class="mochi-job-top">
+                        <img class="mochi-company-logo" src="@(string.IsNullOrWhiteSpace(user.image_url) ? "/img/hih.png" : user.image_url)" alt="@user.company_name">
+                        <div class="flex-grow-1">
+                            <h5 class="mb-2">@user.company_name</h5>
+                            <div class="mochi-meta">
+                                <span><i class="fa fa-user text-primary me-1"></i>@user.fullname</span>
+                                <span><i class="fa fa-briefcase text-primary me-1"></i>@user.category</span>
                             </div>
-                        }
+                        </div>
                     </div>
-                </div>
-            </div>
+                    <div class="mochi-info-list mt-3">
+                        <div class="mochi-info-row"><i class="fa fa-phone text-primary"></i><span>@(user.mobile_no ?? user.contact_no ?? "Chưa cập nhật")</span></div>
+                        <div class="mochi-info-row"><i class="fa fa-map-marker-alt text-primary"></i><span>@(user.address ?? "Chưa cập nhật địa chỉ")</span></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+                        <small class="text-muted"><i class="far fa-calendar-alt text-primary me-2"></i>@string.Format("{0:dd/MM/yyyy}", user.create_at)</small>
+                        <a class="btn btn-primary" href="/Home/DetailsCompany/@user.Id">Xem công ty</a>
+                    </div>
+                </article>
+            }
         </div>
     </div>
-</div>
-
-
-
+</section>

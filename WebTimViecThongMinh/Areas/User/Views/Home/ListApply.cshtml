@@ -1,93 +1,61 @@
-﻿@model IEnumerable<WebTimViecThongMinh.Models.ApplyJob>
+@model IEnumerable<WebTimViecThongMinh.Models.ApplyJob>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Công việc đã ứng tuyển";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="col-lg-12 grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <h2 style="margin-bottom:20px; font-family:'Times New Roman'">
-                Công ty đã ứng tuyển
-            </h2>
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead style=" font-weight: bold; font-size: 20px;">
-                        <tr>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Tên công ty</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Vị trí</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Thông tin liên hệ</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Ngày ứng tuyển</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Trạng thái</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var job in Model)
-                        {
-                            <tr>
-                                <td style="font-size: 20px;color:black">
 
-                                    @if (!string.IsNullOrEmpty(job.imageCompany))
-                                    {
-                                        <img src="@job.imageCompany" alt="Avatar" style="height:70px; width:70px">
-                                    }
-                                    else
-                                    {
-                                        <img src="~/img/hih.png" alt="Avatar">
-                                    }
-                                    <span>@job.companyName</span>
-                                </td>
-                                <td style="font-size: 20px;color:black">@job.post_Job?.job_name</td>
-                                <td style="font-size: 20px;color:black">
-                                    <div>
-                                        <!-- Icon email -->
-                                        <i class="mdi mdi-email" style="color:green"></i>
-                                        <!-- Hiển thị email -->
-                                        <span>@job.emailCompany</span>
-                                    </div>
-                                    <div>
-                                        <!-- Icon số điện thoại -->
-                                        <i class="mdi mdi-phone" style="color:green"></i>
-                                        <!-- Hiển thị số điện thoại -->
-                                        <span>@job.contact_noCompany</span>
-                                    </div>
-                                </td>
-                                <td style="font-size: 20px;color:black">
-                                    <!-- Icon lịch -->
-                                    <i class="mdi mdi-calendar"></i>
-                                    <!-- Hiển thị ngày tạo -->
-                                    <span>@job.create_at</span>
-                                </td>
-                                <td style="font-size: 20px;color:black">
-                                    <style>
-                                        /* Màu vàng cho nút đang chờ */
-                                        .badge.badge-warning {
-                                            background-color: #ffc107;
-                                            color: #fff; /* Chữ trắng */
-                                        }
-                                        /* Màu xanh cho nút đã duyệt */
-                                        .badge.badge-success {
-                                            background-color: #28a745;
-                                            color: #fff; /* Chữ trắng */
-                                        }
-                                    </style>
-                                    @if (job.Feedback == null)
-                                    {
-                                        <label class="badge badge-warning">Đang chờ</label>
-                                    }
-                                    else
-                                    {
-                                        <label class="badge badge-success">Đã duyệt</label>
-                                    }
-                                </td>
-                                <td>
-                                    <a class="btn btn-info" href="/User/Home/DetailsApply/@job.Id">Chi tiết</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+<section class="mochi-page">
+    <div class="container">
+        <div class="mochi-page-head">
+            <div class="mochi-badge"><i class="fas fa-check-circle"></i> Hồ sơ ứng viên</div>
+            <h1>Công việc đã ứng tuyển</h1>
+            <p class="text-muted mb-0">Theo dõi trạng thái các hồ sơ bạn đã gửi.</p>
         </div>
+
+        @if (Model.Any())
+        {
+            <div class="d-grid gap-3">
+                @foreach (var job in Model)
+                {
+                    <article class="mochi-job-card job-item">
+                        <div class="d-flex justify-content-between gap-3 flex-wrap">
+                            <div class="mochi-job-top">
+                                <img class="mochi-job-logo" src="@(string.IsNullOrWhiteSpace(job.imageCompany) ? "/img/hih.png" : job.imageCompany)" alt="@job.companyName">
+                                <div>
+                                    <a class="mochi-job-title" href="/User/Home/DetailsApply/@job.Id"><h5 class="mb-2">@job.post_Job?.job_name</h5></a>
+                                    <div class="fw-bold mb-2">@job.companyName</div>
+                                    <div class="mochi-meta">
+                                        <span><i class="fa fa-envelope text-primary me-1"></i>@job.emailCompany</span>
+                                        <span><i class="fa fa-phone text-primary me-1"></i>@job.contact_noCompany</span>
+                                        <span><i class="far fa-calendar-alt text-primary me-1"></i>@string.Format("{0:dd/MM/yyyy}", job.create_at)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                @if (job.Feedback == null)
+                                {
+                                    <span class="mochi-status waiting"><i class="fas fa-clock"></i>Đang chờ</span>
+                                }
+                                else
+                                {
+                                    <span class="mochi-status"><i class="fas fa-check"></i>Đã duyệt</span>
+                                }
+                                <div class="mt-3">
+                                    <a class="btn mochi-btn-soft" href="/User/Home/DetailsApply/@job.Id">Xem chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="mochi-empty mochi-panel">
+                <h4>Bạn chưa ứng tuyển công việc nào</h4>
+                <p class="mb-3">Khi bạn gửi hồ sơ, trạng thái ứng tuyển sẽ xuất hiện ở đây.</p>
+                <a class="btn btn-primary" href="/Home/ListJob">Tìm việc ngay</a>
+            </div>
+        }
     </div>
-</div>
+</section>

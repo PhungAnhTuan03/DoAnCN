@@ -32,12 +32,22 @@ namespace WebTimViecThongMinh.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<PostJobDto>>> GetJobs()
         {
-            var jobs = await _postJob.GetAllJobAPIAsync();
-            if (jobs == null || !jobs.Any())
+            try
             {
-                return NotFound();
+                var jobs = await _postJob.GetAllJobAPIAsync();
+                if (jobs == null || !jobs.Any())
+                {
+                    return NotFound();
+                }
+                return Ok(jobs);
             }
-            return Ok(jobs);
+            catch (Exception ex) when (IsDatabaseUnavailable(ex))
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    message = "Không thể kết nối SQL Server. Hãy bật service SQL Server (SQLEXPRESS) hoặc cập nhật chuỗi kết nối."
+                });
+            }
         }
 
 
@@ -60,31 +70,24 @@ namespace WebTimViecThongMinh.Controllers
         [HttpGet("MonthlyStats")]
         public async Task<ActionResult<IEnumerable<int>>> GetJobStatsByMonth()
         {
-            var jobs = await _postJob.GetAllJobAPIAsync();
             var find_company = await _userManager.GetUserAsync(User);
             if (find_company == null)
             {
                 return NotFound("Chưa đăng nhập");
             }
 
-            if (jobs == null || !jobs.Any())
-            {
-                return NotFound("No jobs found.");
-            }
-
-            // Tạo danh sách 12 tháng với giá trị mặc định là 0
+            var currentYear = DateTime.Now.Year;
             var monthlyJobCounts = Enumerable.Range(1, 12).Select(month => 0).ToList();
-
-            // Lấy thống kê số lượng công việc theo tháng
-            var monthlyStats = jobs
-                .Where(job => job.created_at.HasValue && job.created_at.Value.Year == 2024)
-                .GroupBy(job => job.created_at.Value.Month)
+            var monthlyStats = await _context.post_Jobs
+                .AsNoTracking()
+                .Where(job => job.create_at.HasValue && job.create_at.Value.Year == currentYear)
+                .GroupBy(job => job.create_at.Value.Month)
                 .Select(group => new
                 {
-                    Month = group.Key, // Tháng (1 -> 12)
-                    JobCount = group.Count() // Số lượng công việc
+                    Month = group.Key,
+                    JobCount = group.Count()
                 })
-                .ToList();
+                .ToListAsync();
 
             // Cập nhật danh sách 12 tháng với dữ liệu thực tế từ monthlyStats
             foreach (var stat in monthlyStats)
@@ -101,7 +104,6 @@ namespace WebTimViecThongMinh.Controllers
         [HttpGet("MonthlyStatsCompany")]
         public async Task<ActionResult<IEnumerable<int>>> GetJobStatsByMonthCompany()
         {
-            var jobs = await _postJob.GetAllJobAPIAsync();
             var find_company = await _userManager.GetUserAsync(User);
 
             if (find_company == null)
@@ -109,33 +111,20 @@ namespace WebTimViecThongMinh.Controllers
                 return NotFound("Chưa đăng nhập");
             }
 
-            if (jobs == null || !jobs.Any())
-            {
-                return NotFound("Không tìm thấy công việc nào.");
-            }
-            // Lọc công việc theo công ty dựa trên id của người dùng đăng nhập
-            var companyJobs = jobs
-                .Where(job => job.companyId == find_company.Id) // Lọc công việc theo công ty
-                .ToList();
-
-            if (!companyJobs.Any())
-            {
-                return NotFound("Không tìm thấy công việc nào của công ty bạn.");
-            }
-
-            // Tạo danh sách 12 tháng với giá trị mặc định là 0
+            var currentYear = DateTime.Now.Year;
             var monthlyJobCounts = Enumerable.Range(1, 12).Select(month => 0).ToList();
-
-            // Lấy thống kê theo tháng trong năm 2024
-            var monthlyStats = companyJobs
-                .Where(job => job.created_at.HasValue && job.created_at.Value.Year == 2024) // Kiểm tra năm
-                .GroupBy(job => job.created_at.Value.Month) // Nhóm theo tháng
+            var monthlyStats = await _context.post_Jobs
+                .AsNoTracking()
+                .Where(job => job.applicationUserId == find_company.Id
+                    && job.create_at.HasValue
+                    && job.create_at.Value.Year == currentYear)
+                .GroupBy(job => job.create_at.Value.Month)
                 .Select(group => new
                 {
-                    Month = group.Key, // Tháng (1 -> 12)
-                    JobCount = group.Count() // Số lượng công việc trong tháng đó
+                    Month = group.Key,
+                    JobCount = group.Count()
                 })
-                .ToList();
+                .ToListAsync();
 
             // Cập nhật danh sách 12 tháng với dữ liệu thực tế từ monthlyStats
             foreach (var stat in monthlyStats)
@@ -151,26 +140,18 @@ namespace WebTimViecThongMinh.Controllers
         [HttpGet("MonthlyDeposits")]
         public async Task<ActionResult<IEnumerable<int>>> GetMonthlyDeposits()
         {
-            // Giả định bạn có một dịch vụ hoặc lớp gọi là _transactionService
-            var transactions = await _vpnPayRepository.GetAllHistoryPayByAdmin(); // Lấy tất cả giao dịch
-
-            // Kiểm tra xem dữ liệu có tồn tại không
-            if (transactions == null || !transactions.Any())
-            {
-                return NotFound("Không có giao dịch nào.");
-            }
-
-            // Lọc giao dịch trong năm 2024 và nhóm theo tháng
-            var monthlyDeposits = transactions
-                .Where(t => t.create_at.HasValue && t.create_at.Value.Year == 2024) // Chỉ lấy năm 2024
-                .GroupBy(t => t.create_at.Value.Month) // Nhóm theo tháng
+            var currentYear = DateTime.Now.Year;
+            var monthlyDeposits = await _context.vnpays
+                .AsNoTracking()
+                .Where(t => t.create_at.HasValue && t.create_at.Value.Year == currentYear)
+                .GroupBy(t => t.create_at.Value.Month)
                 .Select(group => new
                 {
-                    Month = group.Key, // Tháng
-                    TotalAmount = group.Sum(t => t.Amount) // Tổng số tiền đã nạp trong tháng
+                    Month = group.Key,
+                    TotalAmount = group.Sum(t => t.Amount)
                 })
-                .OrderBy(stat => stat.Month) // Sắp xếp theo tháng
-                .ToList();
+                .OrderBy(stat => stat.Month)
+                .ToListAsync();
 
             // Tạo mảng số tiền nạp theo tháng, nếu tháng không có giao dịch thì trả về 0
             var monthlyAmounts = Enumerable.Range(1, 12).Select(month =>
@@ -184,7 +165,6 @@ namespace WebTimViecThongMinh.Controllers
         [HttpGet("MonthlyDepositsCompany")]
         public async Task<ActionResult<IEnumerable<int>>> GetMonthlyDepositsCompany()
         {
-            var transactions = await _vpnPayRepository.GetAllHistoryPayByAdmin(); // Lấy tất cả giao dịch
             var find_company = await _userManager.GetUserAsync(User); // Lấy thông tin công ty đang đăng nhập
 
             if (find_company == null)
@@ -192,31 +172,20 @@ namespace WebTimViecThongMinh.Controllers
                 return NotFound("Chưa đăng nhập");
             }
 
-            if (transactions == null || !transactions.Any())
-            {
-                return NotFound("Không có giao dịch nào.");
-            }
-
-            // Lọc giao dịch theo công ty (bằng companyId) và năm 2024
-            var companyTransactions = transactions
-                .Where(t => t.applicationUserId == find_company.Id && t.create_at.HasValue && t.create_at.Value.Year == 2024)
-                .ToList();
-
-            if (!companyTransactions.Any())
-            {
-                return NotFound("Không có giao dịch nào của công ty bạn.");
-            }
-
-            // Nhóm giao dịch theo tháng và tính tổng số tiền đã nạp trong mỗi tháng
-            var monthlyDeposits = companyTransactions
+            var currentYear = DateTime.Now.Year;
+            var monthlyDeposits = await _context.vnpays
+                .AsNoTracking()
+                .Where(t => t.applicationUserId == find_company.Id
+                    && t.create_at.HasValue
+                    && t.create_at.Value.Year == currentYear)
                 .GroupBy(t => t.create_at.Value.Month)
                 .Select(group => new
                 {
-                    Month = group.Key, // Tháng
-                    TotalAmount = group.Sum(t => t.Amount) // Tổng số tiền đã nạp trong tháng
+                    Month = group.Key,
+                    TotalAmount = group.Sum(t => t.Amount)
                 })
-                .OrderBy(stat => stat.Month) // Sắp xếp theo tháng
-                .ToList();
+                .OrderBy(stat => stat.Month)
+                .ToListAsync();
 
             // Tạo mảng số tiền nạp theo tháng, nếu tháng không có giao dịch thì trả về 0
             var monthlyAmounts = Enumerable.Range(1, 12).Select(month =>
@@ -226,6 +195,12 @@ namespace WebTimViecThongMinh.Controllers
             // Trả về mảng số tiền đã nạp theo tháng
             return Ok(monthlyAmounts);
         }
+
+    private static bool IsDatabaseUnavailable(Exception ex)
+    {
+        var baseException = ex.GetBaseException();
+        return baseException.GetType().Name == "SqlException";
+    }
 
     }
 

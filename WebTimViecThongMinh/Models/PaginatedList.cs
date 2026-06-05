@@ -15,6 +15,11 @@ namespace WebTimViecThongMinh.Models
         }
         public bool HasPreviousPage => PageIndex > 1;
         public bool HasNextPage => PageIndex < TotalPages;
+        public static PaginatedList<T> Empty(int pageIndex = 1, int pageSize = 10)
+        {
+            return new PaginatedList<T>(new List<T>(), 0, pageIndex, pageSize);
+        }
+
         public static async Task<PaginatedList<T>> CreateAsync(IQueryable<T> source,
         int pageIndex, int pageSize)
         {

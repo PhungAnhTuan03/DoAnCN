@@ -1,66 +1,82 @@
-﻿@model WebTimViecThongMinh.Models.PostJob
+@model WebTimViecThongMinh.Models.PostJob
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết tin tuyển dụng";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
 }
-<div class="col-lg-12 grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <h2 style="margin-bottom:20px; font-family:'Times New Roman'">
-                Tin tuyển dụng chi tiết
-            </h2>
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead style="font-weight: bold; font-size: 20px;">
-                        <tr>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Tên công việc</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Hình thức</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Mô tả</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Lương từ</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Địa điểm</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Đăng ngày</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Hạn nộp hồ sơ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td style="font-size: 20px;color:black">
-                                <span>@Model.job_name</span>
-                            </td>
-                            <td style="font-size: 20px; color: black;">
-                                <i class="fas fa-briefcase"></i> @Model.employmentType
-                            </td>
 
-                            <td style="font-size: 20px;color:black;font-size: 20px; width:500px; word-wrap: break-word; white-space: normal;" ">@Model.job_description</td>
-                            <td style="font-size: 20px;color:black"><i class="far fa-money-bill-alt text-primary me-2"></i>@string.Format("{0} Triệu - {1} Triệu", @Model.salary_min, @Model.salary_max)</td>
-                            <td style="font-size: 20px;color:black">
-                                <div>
-                                    <!-- Icon địa điểm -->
-                                    <i class="fas fa-map-marker-alt" style="color:green"></i>
-                                    <!-- Hiển thị địa điểm -->
-                                    <span>@Model.job_Location?.province_name</span>
-                                </div>
-                            </td>
-                            <td style="font-size: 20px;color:black">
-                                <div>
-                                    <!-- Icon ngày -->
-                                    <i class="far fa-calendar-alt" style="color:green"></i>
-                                    <!-- Hiển thi ngày tạo -->
-                                    <span>@Model.create_at</span>
-                                </div>
-                            </td>
-
-                            <td style="font-size: 20px;color:black">
-                                <i class="far fa-calendar-alt" style="color:green"></i>
-                            @string.Format("{0:dd/MM/yyyy}", Model.apply_date)
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-briefcase"></i> Tin tuyển dụng</div>
+        <h1>Chi tiết bài đăng</h1>
+        <p class="text-muted mb-0">Kiểm tra nội dung tin trước khi tiếp tục quản lý ứng viên.</p>
+    </div>
+    <div class="mochi-action-group">
+        <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Home" asp-action="ViewPost">
+            <i class="fas fa-arrow-left me-2"></i>Trở về
+        </a>
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id">
+            <i class="fas fa-eye me-2"></i>Xem trang ứng viên
+        </a>
     </div>
 </div>
-<div>
-    <a class="btn btn-primary" href="/Company/Home/ViewPost">Trở về</a>
+
+<div class="mochi-detail-shell">
+    <section class="mochi-card p-4">
+        <div class="mochi-job-top align-items-center mb-4">
+            <img class="mochi-company-logo" src="@(string.IsNullOrWhiteSpace(Model.applicationUser?.image_url) ? "/img/hih.png" : Model.applicationUser.image_url)" alt="@Model.applicationUser?.company_name">
+            <div>
+                <h2 class="mb-2">@Model.job_name</h2>
+                <div class="mochi-meta">
+                    <span><i class="fas fa-building text-primary me-1"></i>@(Model.applicationUser?.company_name ?? "Công ty")</span>
+                    <span><i class="fas fa-map-marker-alt text-primary me-1"></i>@(Model.job_Location?.province_name ?? "Chưa cập nhật")</span>
+                    <span><i class="fas fa-briefcase text-primary me-1"></i>@(Model.employmentType ?? "Chưa cập nhật")</span>
+                    <span><i class="fas fa-money-bill-wave text-primary me-1"></i>@string.Format("{0} Triệu - {1} Triệu", Model.salary_min, Model.salary_max)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mochi-kv-grid mb-4">
+            <div class="mochi-kv">
+                <div class="key">Kinh nghiệm</div>
+                <div class="val">@(Model.experience?.experience_name ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Chuyên ngành</div>
+                <div class="val">@(Model.major?.major_name ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Ngày đăng</div>
+                <div class="val">@string.Format("{0:dd/MM/yyyy HH:mm}", Model.create_at)</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Hạn nộp hồ sơ</div>
+                <div class="val">@string.Format("{0:dd/MM/yyyy}", Model.apply_date)</div>
+            </div>
+        </div>
+
+        <div class="mochi-kv mb-3">
+            <div class="key">Mô tả công việc</div>
+            <div class="val fw-normal">@(!string.IsNullOrWhiteSpace(Model.job_description) ? Model.job_description : "Chưa có mô tả công việc.")</div>
+        </div>
+        <div class="mochi-kv mb-3">
+            <div class="key">Yêu cầu ứng viên</div>
+            <div class="val fw-normal">@(!string.IsNullOrWhiteSpace(Model.required_skill) ? Model.required_skill : "Chưa có yêu cầu ứng viên.")</div>
+        </div>
+        <div class="mochi-kv">
+            <div class="key">Quyền lợi</div>
+            <div class="val fw-normal">@(!string.IsNullOrWhiteSpace(Model.benefit) ? Model.benefit : "Chưa cập nhật quyền lợi.")</div>
+        </div>
+    </section>
+
+    <aside class="mochi-card p-4 mochi-sticky">
+        <h3 class="h4 mb-3">Tóm tắt nhanh</h3>
+        <div class="mochi-info-list">
+            <div class="mochi-info-row"><i class="fas fa-map-marker-alt text-primary"></i><span>@(Model.detail_location ?? Model.job_Location?.province_name ?? "Chưa cập nhật địa điểm")</span></div>
+            <div class="mochi-info-row"><i class="fas fa-users text-primary"></i><span>@(Model.applyJobs?.Count ?? 0) hồ sơ đã ứng tuyển</span></div>
+            <div class="mochi-info-row"><i class="fas fa-calendar-check text-primary"></i><span>Hạn nộp: @string.Format("{0:dd/MM/yyyy}", Model.apply_date)</span></div>
+        </div>
+        <a class="btn btn-primary w-100 mt-4" asp-area="Company" asp-controller="Home" asp-action="ViewListApplyJob">
+            <i class="fas fa-user-check me-2"></i>Xem ứng viên
+        </a>
+    </aside>
 </div>

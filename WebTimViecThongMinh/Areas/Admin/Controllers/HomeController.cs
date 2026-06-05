@@ -66,6 +66,16 @@ namespace WebTimViecThongMinh.Areas.Admin.Controllers
         public async Task<IActionResult> Index()
         {
             var find_admin = await _userManager.GetUserAsync(User);
+            var souser = await _userRepository.CountUsersAsync();
+            var soNhaTuyenDung = await _userRepository.CountUsersInRoleNTDAsync();
+            var soUngVien = await _userRepository.CountUsersInRoleUVAsync();
+            var soBaiTuyenDUng = await _post_job.CountBaiTuyenDungAsync();
+            var soUngTuyen = await _apply_job.CountUngTuyenAsync();
+            ViewBag.TotalUsers = souser;
+            ViewBag.TotalCompanies = soNhaTuyenDung;
+            ViewBag.TotalCandidates = soUngVien;
+            ViewBag.TotalJobs = soBaiTuyenDUng;
+            ViewBag.TotalApplies = soUngTuyen;
             //Tổng tiền nạp 
             ViewBag.TotalPayment = await _vpnPayRepository.TotalMoneyByAdmin();
             //Tổng ứng viên nôp cv

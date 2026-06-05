@@ -1,55 +1,12 @@
-﻿@model WebTimViecThongMinh.Models.ThongKe
+@model WebTimViecThongMinh.Models.ThongKe
 @{
-    ViewData["Title"] = "ThongKe";
+    ViewData["Title"] = "Thống kê";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title> WebTimViecThongMinh </title>
-    <meta name="description" content="">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="manifest" href="site.webmanifest">
-    <link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.ico">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<canvas id="myChart" width="400" height="200"></canvas>
 
-<script>
-    var ctx = document.getElementById('myChart').getContext('2d');
-    var myChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['Tài khoản', 'Công ty', 'Người dùng', 'Bài đăng', 'Bài ứng tuyển'],
-            datasets: [{
-                label: 'So luong',
-                data: [@Model.slUser, @Model.slCompany, @Model.slUV, @Model.slBTD, @Model.slUT],
-                backgroundColor: [
-                    'rgba(255, 99, 132, 0.2)',
-                    'rgba(54, 162, 235, 0.2)',
-                    'rgba(255, 206, 86, 0.2)',
-                    'rgba(75, 192, 192, 0.2)',
-                    'rgba(153, 102, 255, 0.2)'
-                ],
-                borderColor: [
-                    'rgba(255, 99, 132, 1)',
-                    'rgba(54, 162, 235, 1)',
-                    'rgba(255, 206, 86, 1)',
-                    'rgba(75, 192, 192, 1)',
-                    'rgba(153, 102, 255, 1)'
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-</script>
-</html>
+<div class="mochi-alert">
+    <div class="mochi-badge"><i class="fas fa-chart-pie"></i> Thống kê đã được gộp</div>
+    <h1 class="mt-3">Thống kê hiện nằm trong Dashboard Admin</h1>
+    <p class="text-muted mb-4">Trang riêng này không còn cần thiết nữa, vì biểu đồ tổng quan đã được đưa vào màn hình dashboard cho tiện theo dõi.</p>
+    <a class="btn btn-primary" asp-area="Admin" asp-controller="Home" asp-action="Index">Về Dashboard</a>
+</div>

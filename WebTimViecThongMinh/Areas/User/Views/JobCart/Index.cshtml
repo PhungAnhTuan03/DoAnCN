@@ -1,54 +1,54 @@
-﻿@model JobCart
+@model JobCart
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Công việc đã lưu";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="row">
-    <h3 class="text-primary">Công việc đã lưu</h3>
-    <div class="tab-content">
-        <div id="tab-1" class="tab-pane fade show p-0 active">
-            <div class="row">
+
+<section class="mochi-page">
+    <div class="container">
+        <div class="mochi-page-head">
+            <div class="mochi-badge"><i class="fas fa-bookmark"></i> Hồ sơ ứng viên</div>
+            <h1>Công việc đã lưu</h1>
+            <p class="text-muted mb-0">Những vị trí bạn muốn xem lại hoặc ứng tuyển sau.</p>
+        </div>
+
+        @if (Model.Items.Any())
+        {
+            <div class="mochi-job-grid">
                 @foreach (var job in Model.Items)
                 {
-                    <div class="col-12 col-md-6">
-                        <div class="job-item p-4 mb-4">
-                            <div class="row g-4">
-                                <div class="col-8 d-flex align-items-center">
-                                    <a asp-action="Details" asp-route-id="@job.PostJobId">
-                                        <!-- Thêm thẻ <a> với href tới trang chi tiết -->
-                                        <div class="image-container" style=" width: 80px;height: 80px;overflow: hidden;">
-                                            <img class="flex-shrink-0 img-fluid border rounded" src="@job.imageUrl" alt="">
-                                        </div>
-                                    </a>
-                                    <div class="text-start ps-4">
-                                        <a asp-action="Details" asp-route-id="@job.PostJobId">
-                                            <!-- Thêm thẻ <a> với href tới trang chi tiết -->
-                                            <h5 class="mb-3">@job.JobName</h5>
-                                        </a>
-                                        <span class="text-truncate me-3">
-                                            <i class="fa fa-map-marker-alt text-primary me-2"></i>
-                                            @(job.ProvinceName != null ? job.ProvinceName : "Không")
-                                        </span>
-                                        <span class="text-truncate me-3"><i class="far fa-clock text-primary me-2"></i>@job.EmployerType</span>
-                                        <span class="text-truncate me-0"><i class="far fa-money-bill-alt text-primary me-2"></i>@string.Format("{0} Triệu - {1} Triệu", job.SalaryMin, job.SalaryMax)</span>
-                                    </div>
-                                </div>
-                                <div class="col-4 d-flex flex-column align-items-start align-items-md-end justify-content-center">
-                                    <div class="d-flex mb-3">
-                                        @*    <a class="btn btn-light btn-square me-3" href=""><i class="far fa-heart text-primary"></i></a> *@
-                                        @*                                         <a class="btn btn-primary" asp-area="User" asp-action="Apply_job" asp-route-id="@job.PostJobId">Apply Now</a> <!-- Đường dẫn tới trang chi tiết --> *@
-                                        <a class="btn btn-primary" href="/User/Home/Apply_job/@job.PostJobId">Apply Now</a>
-                                    </div>
-                                    <small class="text-truncate">
-                                        <i class="far fa-calendar-alt text-primary me-2"></i>
-                                        Date Line: @string.Format("{0:dd/MM/yyyy}", job.ApplyDate)
-                                    </small>
+                    <article class="mochi-job-card job-item">
+                        <div class="mochi-job-top">
+                            <img class="mochi-job-logo" src="@(string.IsNullOrWhiteSpace(job.imageUrl) ? "/img/hih.png" : job.imageUrl)" alt="@job.CompanyName">
+                            <div class="flex-grow-1">
+                                <a class="mochi-job-title" href="/Home/Details/@job.PostJobId"><h5 class="mb-2">@job.JobName</h5></a>
+                                <div class="fw-bold mb-2">@job.CompanyName</div>
+                                <div class="mochi-meta">
+                                    <span><i class="fa fa-map-marker-alt text-primary me-1"></i>@(job.ProvinceName ?? "Không rõ")</span>
+                                    <span><i class="far fa-clock text-primary me-1"></i>@job.EmployerType</span>
+                                    <span><i class="far fa-money-bill-alt text-primary me-1"></i>@string.Format("{0} - {1} triệu", job.SalaryMin, job.SalaryMax)</span>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+                            <small class="text-muted"><i class="far fa-calendar-alt text-primary me-2"></i>Hạn nộp: @string.Format("{0:dd/MM/yyyy}", job.ApplyDate)</small>
+                            <div class="mochi-card-actions">
+                                <a class="btn mochi-btn-soft" href="/Home/Details/@job.PostJobId">Xem</a>
+                                <a class="btn btn-primary" href="/User/Home/Apply_job/@job.PostJobId">Ứng tuyển</a>
+                                <a class="btn btn-danger" href="/User/JobCart/RemoveFromJobCart/@job.PostJobId">Bỏ lưu</a>
+                            </div>
+                        </div>
+                    </article>
                 }
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="mochi-empty mochi-panel">
+                <h4>Bạn chưa lưu công việc nào</h4>
+                <p class="mb-3">Hãy khám phá danh sách việc làm và lưu lại những vị trí phù hợp.</p>
+                <a class="btn btn-primary" href="/Home/ListJob">Xem việc làm</a>
+            </div>
+        }
     </div>
-</div>
+</section>

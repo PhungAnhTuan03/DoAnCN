@@ -1,73 +1,83 @@
-﻿@model WebTimViecThongMinh.Models.ApplicationUser
+@model WebTimViecThongMinh.Models.ApplicationUser
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Profile công ty";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
 }
-<div class="container-fluid bg-white mt-5 mb-5">
-    <div class="row">
-        <div class="col-md-3 border-right">
-            <div class="d-flex flex-column align-items-center text-center p-3 py-5">
-                <img class="rounded-circle mt-5" width="150px" src="@Model.image_url">
-                <span style="font-family:'Times New Roman'" class="font-weight-bold"><h4>@Model.company_name</h4></span>
-                <span class="text-black-50">@Model.Email</span>
-                <span> </span>
-            </div>
-        </div>
-        <div class="col-md-5 border-right">
-            <div class="p-3 py-5">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 style="font-family:'Times New Roman'" class="text-right">Thông tin nhà tuyển dụng</h3>
-                </div>
-                <div class="row mt-2">
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Tên công ty</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.company_name</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">SDT công ty</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.contact_no</div>
-                    </div>
 
-                    <div class="col-md-12">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Website công ty</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.website</div>
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Tên cá nhân</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.fullname</div>
-                    </div>
-
-                    <div class="col-md-6">
-                    <label class="labels" style="font-family:'Times New Roman';font-size:20px">Loai ct</label>
-                    <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.category</div>
-                </div>
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Số điện thoại cá nhân</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.mobile_no</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Vị trí công tác</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.position_title</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Email</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.Email</div>
-                    </div>
-                    <div class="col-md-12">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Địa điểm công ty</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.address</div>
-                    </div>
-                    <div class="col-md-12">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Giới thiệu về công ty</label>
-                        <textarea class="form-control" style="font-family:'Times New Roman';height: 200px;font-size:18px">@Model.introduce_company</textarea>
-                    </div>
-                </div>
-                <div class="mt-5 text-center">
-                    <a class="btn btn-primary" asp-action="UpdateProfile" style="font-family:'Times New Roman';font-size:20px" asp-route-id="@Model.Id">Chỉnh sửa thông tin</a>
-                </div>
-            </div>
-        </div>
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-building"></i> Hồ sơ nhà tuyển dụng</div>
+        <h1>Profile công ty</h1>
+        <p class="text-muted mb-0">Hồ sơ càng đầy đủ thì ứng viên càng dễ tin tưởng khi ứng tuyển.</p>
     </div>
+    <a class="btn btn-primary" asp-action="UpdateProfile">
+        <i class="fas fa-edit me-2"></i>Chỉnh sửa thông tin
+    </a>
+</div>
+
+<div class="mochi-profile-grid">
+    <aside class="mochi-card p-4 text-center">
+        <img class="mochi-profile-photo mb-3" src="@(string.IsNullOrWhiteSpace(Model.image_url) ? "/img/hih.png" : Model.image_url)" alt="@Model.company_name">
+        <h2 class="h4 mb-1">@(!string.IsNullOrWhiteSpace(Model.company_name) ? Model.company_name : "Chưa cập nhật tên công ty")</h2>
+        <p class="text-muted mb-3">@Model.Email</p>
+        <div class="mochi-info-list text-start">
+            <div class="mochi-info-row">
+                <i class="fas fa-ticket-alt text-primary"></i>
+                <span>@Model.PostCount lượt đăng còn lại</span>
+            </div>
+            <div class="mochi-info-row">
+                <i class="fas fa-globe text-primary"></i>
+                <span>@(Model.website ?? "Chưa cập nhật website")</span>
+            </div>
+            <div class="mochi-info-row">
+                <i class="fas fa-map-marker-alt text-primary"></i>
+                <span>@(Model.address ?? "Chưa cập nhật địa chỉ")</span>
+            </div>
+        </div>
+        <a class="btn mochi-btn-soft w-100 mt-4" asp-area="Company" asp-controller="Home" asp-action="ViewPost">
+            <i class="fas fa-briefcase me-2"></i>Xem tin đã đăng
+        </a>
+    </aside>
+
+    <section class="mochi-card p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <div class="mochi-badge"><i class="fas fa-id-card"></i> Thông tin doanh nghiệp</div>
+                <h2 class="h3 mb-0">Tổng quan hồ sơ</h2>
+            </div>
+            <span class="mochi-status"><i class="fas fa-check-circle"></i>Đang hoạt động</span>
+        </div>
+
+        <div class="mochi-kv-grid">
+            <div class="mochi-kv">
+                <div class="key">Tên công ty</div>
+                <div class="val">@(Model.company_name ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Loại công ty</div>
+                <div class="val">@(Model.category ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Người đại diện</div>
+                <div class="val">@(Model.fullname ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Vị trí công tác</div>
+                <div class="val">@(Model.position_title ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Số điện thoại công ty</div>
+                <div class="val">@(Model.contact_no ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Số điện thoại cá nhân</div>
+                <div class="val">@(Model.mobile_no ?? "Chưa cập nhật")</div>
+            </div>
+        </div>
+
+        <div class="mochi-kv mt-4">
+            <div class="key">Giới thiệu công ty</div>
+            <div class="val fw-normal">@(!string.IsNullOrWhiteSpace(Model.introduce_company) ? Model.introduce_company : "Công ty chưa cập nhật phần giới thiệu.")</div>
+        </div>
+    </section>
 </div>

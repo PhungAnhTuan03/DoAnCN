@@ -4,8 +4,9 @@
     "\\WebTimViecThongMinh",
     "\\WebTimViecThongMinh\\Areas",
     "\\WebTimViecThongMinh\\Controllers",
-    "\\WebTimViecThongMinh\\Data"
+    "\\WebTimViecThongMinh\\Data",
+    "\\WebTimViecThongMinh\\Dto"
   ],
-  "SelectedNode": "\\WebTimViecThongMinh\\Program.cs",
+  "SelectedNode": "\\WebTimViecThongMinh\\Controllers\\APIController.cs",
   "PreviewInSolutionExplorer": false
 }

@@ -24,6 +24,27 @@ namespace WebTimViecThongMinh.Data
         public DbSet<University> universities { get; set; }
         //Luu bảng vnpay
         public DbSet<VnpayModel> vnpays { get; set; }
+        public DbSet<SavedJob> saved_Jobs { get; set; }
 
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<SavedJob>()
+                .HasIndex(savedJob => new { savedJob.ApplicationUserId, savedJob.PostJobId })
+                .IsUnique();
+
+            builder.Entity<SavedJob>()
+                .HasOne(savedJob => savedJob.ApplicationUser)
+                .WithMany()
+                .HasForeignKey(savedJob => savedJob.ApplicationUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<SavedJob>()
+                .HasOne(savedJob => savedJob.PostJob)
+                .WithMany()
+                .HasForeignKey(savedJob => savedJob.PostJobId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
     }
 }

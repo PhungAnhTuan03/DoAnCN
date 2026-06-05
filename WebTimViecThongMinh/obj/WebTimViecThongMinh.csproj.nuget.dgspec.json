@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "E:\\Doancosobackup\\doancoso\\WebTimViecThongMinh\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj": {}
+    "E:\\Duanvuive\\Website_Timviec\\DoAnCN\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj": {}
   },
   "projects": {
-    "E:\\Doancosobackup\\doancoso\\WebTimViecThongMinh\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj": {
+    "E:\\Duanvuive\\Website_Timviec\\DoAnCN\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Doancosobackup\\doancoso\\WebTimViecThongMinh\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj",
+        "projectUniqueName": "E:\\Duanvuive\\Website_Timviec\\DoAnCN\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj",
         "projectName": "WebTimViecThongMinh",
-        "projectPath": "E:\\Doancosobackup\\doancoso\\WebTimViecThongMinh\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj",
+        "projectPath": "E:\\Duanvuive\\Website_Timviec\\DoAnCN\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj",
         "packagesPath": "C:\\Users\\Tuan\\.nuget\\packages\\",
-        "outputPath": "E:\\Doancosobackup\\doancoso\\WebTimViecThongMinh\\WebTimViecThongMinh\\obj\\",
+        "outputPath": "E:\\Duanvuive\\Website_Timviec\\DoAnCN\\WebTimViecThongMinh\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

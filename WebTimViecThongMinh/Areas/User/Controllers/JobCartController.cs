@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
 using WebTimViecThongMinh.Repositories;
-using WebTimViecThongMinh.Session;
 
 namespace WebTimViecThongMinh.Areas.User.Controllers
 {
@@ -11,59 +12,125 @@ namespace WebTimViecThongMinh.Areas.User.Controllers
     [Authorize(Roles = SD.Role_User)]
     public class JobCartController : Controller
     {
+        private readonly ApplicationDbContext _context;
         private readonly IPostJobRepository _postJobRepository;
-        public JobCartController(IPostJobRepository postJobRepository)
-        {
-            _postJobRepository = postJobRepository;
-        }
-        public IActionResult Index()
-        {
-            var cart = HttpContext.Session.GetObjectFromJson<JobCart>("Cart") ?? new
-            JobCart();
-            return View(cart);
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        }
-        [HttpGet]
-        public IActionResult CheckCartItem()
+        public JobCartController(ApplicationDbContext context, IPostJobRepository postJobRepository, UserManager<ApplicationUser> userManager)
         {
-            var cart = HttpContext.Session.GetObjectFromJson<JobCart>("Cart") ?? new JobCart();
-            var cartItemIds = cart.Items.Select(item => item.PostJobId.ToString()).ToList();
+            _context = context;
+            _postJobRepository = postJobRepository;
+            _userManager = userManager;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            var items = await _context.saved_Jobs
+                .AsNoTracking()
+                .Include(savedJob => savedJob.PostJob)
+                    .ThenInclude(job => job!.applicationUser)
+                .Include(savedJob => savedJob.PostJob)
+                    .ThenInclude(job => job!.job_Location)
+                .Where(savedJob => savedJob.ApplicationUserId == user.Id)
+                .OrderByDescending(savedJob => savedJob.CreatedAt)
+                .Select(savedJob => new CartItem
+                {
+                    PostJobId = savedJob.PostJobId,
+                    CompanyName = savedJob.PostJob!.applicationUser!.company_name,
+                    JobName = savedJob.PostJob.job_name,
+                    ProvinceName = savedJob.PostJob.job_Location!.province_name,
+                    SalaryMin = savedJob.PostJob.salary_min,
+                    SalaryMax = savedJob.PostJob.salary_max,
+                    EmployerType = savedJob.PostJob.employmentType,
+                    ApplyDate = savedJob.PostJob.apply_date,
+                    imageUrl = savedJob.PostJob.applicationUser.image_url
+                })
+                .ToListAsync();
+
+            return View(new JobCart { Items = items });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CheckCartItem()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            var cartItemIds = await _context.saved_Jobs
+                .AsNoTracking()
+                .Where(savedJob => savedJob.ApplicationUserId == user.Id)
+                .Select(savedJob => savedJob.PostJobId.ToString())
+                .ToListAsync();
+
             return Ok(cartItemIds);
         }
+
         [HttpPost]
         public async Task<IActionResult> AddToCart(int Id)
         {
-            // Giả sử bạn có phương thức lấy thông tin sản phẩm từ productId
             var postJob = await _postJobRepository.GetByIdAsync(Id);
-            var cartItem = new CartItem
+            var user = await _userManager.GetUserAsync(User);
+            if (postJob == null || user == null)
             {
-                PostJobId = Id,
-                CompanyName = postJob.applicationUser?.company_name,
-                JobName = postJob.job_name,
-                ProvinceName = postJob.job_Location?.province_name,
-                SalaryMin = postJob.salary_min,
-                SalaryMax = postJob.salary_max,
-                EmployerType = postJob.employmentType,
-                ApplyDate = postJob.apply_date,
-                imageUrl = postJob.applicationUser?.image_url
-            };
-            var cart =
-            HttpContext.Session.GetObjectFromJson<JobCart>("Cart") ?? new JobCart();
-            cart.AddItem(cartItem);
-            HttpContext.Session.SetObjectAsJson("Cart", cart);
-            return NoContent();
-        }
-        [HttpGet]
-        public IActionResult RemoveFromJobCart(int Id)
-        {
-            var cart = HttpContext.Session.GetObjectFromJson<JobCart>("Cart");
-            if (cart != null)
-            {
-                cart.RemoveItem(Id);
-                HttpContext.Session.SetObjectAsJson("Cart", cart);
+                return NotFound();
             }
-            return NoContent();
+
+            var alreadySaved = await _context.saved_Jobs
+                .AnyAsync(savedJob => savedJob.ApplicationUserId == user.Id && savedJob.PostJobId == Id);
+
+            if (!alreadySaved)
+            {
+                _context.saved_Jobs.Add(new SavedJob
+                {
+                    ApplicationUserId = user.Id,
+                    PostJobId = Id,
+                    CreatedAt = DateTime.Now
+                });
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectBack();
         }
 
+        [HttpGet]
+        public async Task<IActionResult> RemoveFromJobCart(int Id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            var savedJob = await _context.saved_Jobs
+                .FirstOrDefaultAsync(item => item.ApplicationUserId == user.Id && item.PostJobId == Id);
+
+            if (savedJob != null)
+            {
+                _context.saved_Jobs.Remove(savedJob);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectBack();
+        }
+
+        private IActionResult RedirectBack()
+        {
+            var referer = Request.Headers.Referer.ToString();
+            if (!string.IsNullOrWhiteSpace(referer))
+            {
+                return Redirect(referer);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

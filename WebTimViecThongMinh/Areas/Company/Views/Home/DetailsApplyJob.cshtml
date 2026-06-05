@@ -1,99 +1,102 @@
-﻿@model WebTimViecThongMinh.Models.ApplyJob
+@model WebTimViecThongMinh.Models.ApplyJob
 @{
-    ViewData["Title"] = "DetailsApplyJob";
+    ViewData["Title"] = "Chi tiết ứng viên";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
 }
-<style>
-    .close-button {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        background-color: transparent;
-        border: none;
-        color: red;
-        font-size: 50px;
-        cursor: pointer;
-    }
-        .close-button:hover {
-            color: darkred;
-        }
-    #pdfContainer {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: white; /* Đảm bảo nền của iframe không che phủ các phần tử khác */
-        z-index: 9999; /* Đảm bảo iframe hiển thị trên các phần tử khác */
-    }
-    #pdfFrame {
-        width: 100%;
-        height: calc(100vh - 60px); /* Chiều cao của iframe sẽ chiếm toàn bộ không gian trừ đi kích thước của nút "Đóng" */
-    }
-    .labels {
-        font-weight: bold;
-    }
-</style>
-<div class="container-fluid bg-white mt-5 mb-5">
-    <div class="row">
-        <div class="col-md-3 border-right">
-            <div class="d-flex flex-column align-items-center text-center p-3 py-5">
-                <img class="rounded-circle mt-5" width="150px" src="@Model.applicationUser?.image_url">
-                <span style="font-family:'Times New Roman'" class="font-weight-bold"><h4>@Model.FullName</h4></span>
-                <span style="font-family:'Times New Roman'" class="labels text-black-50">@Model.Email</span>
-                <span> </span>
-            </div>
-        </div>
-        <div class="col-md-5 border-right">
-            <div class="p-3 py-5">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 style="font-family:'Times New Roman'" class="text-right">Thông tin ứng viên</h3>
-                </div>
-                <div class="row mt-2">
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Tên ứng viên</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.FullName</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Email ứng viên</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.Email</div>
-                    </div>
-                    <div class="col-md-12">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Thư giới thiệu</label>
-                        <textarea class="form-control" style="font-family:'Times New Roman';height: 200px;font-size:18px">@Model.cover_letter</textarea>
-                    </div>
-                    <br>
-                    <div>
-                        <button class="btn btn-info" id="openPdfButton">Xem CV ứng viên</button>
-                    </div>
-                    <div id="pdfContainer" class="col-sm-12" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999;">
-                        <button id="closePdfButton" class="close-button">X</button>
-                        <iframe id="pdfFrame" style="width: 100%; height: 100%; border: none;"></iframe>
-                    </div>
-                    <div class="col-md-12">
-                        <form asp-area="Company" asp-controller="Home" asp-action="UpdateFeedback" method="post">
-                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                            <input type="hidden" asp-for="@Model.Id" />
-                            <label class="labels" style="font-family:'Times New Roman';font-size:20px">Phản hồi nhà tuyển dụng</label>
-                            <textarea name="feedback" class="form-control" style="font-family:'Times New Roman';height: 200px;font-size:18px">@Model.Feedback</textarea>
-                            <button type="submit" class="btn btn-primary">Lưu Feedback</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-user-check"></i> Hồ sơ ứng tuyển</div>
+        <h1>Chi tiết ứng viên</h1>
+        <p class="text-muted mb-0">Xem CV, thư giới thiệu và gửi phản hồi cho ứng viên.</p>
     </div>
+    <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Home" asp-action="ViewListApplyJob">
+        <i class="fas fa-arrow-left me-2"></i>Trở về
+    </a>
 </div>
 
-<script>
+<div class="mochi-profile-grid">
+    <aside class="mochi-card p-4 text-center">
+        <img class="mochi-profile-photo mb-3" src="@(string.IsNullOrWhiteSpace(Model.applicationUser?.image_url) ? "/img/hih.png" : Model.applicationUser.image_url)" alt="@Model.FullName">
+        <h2 class="h4 mb-1">@(!string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName : "Ứng viên")</h2>
+        <p class="text-muted mb-3">@Model.Email</p>
+        <div class="mochi-info-list text-start">
+            <div class="mochi-info-row">
+                <i class="fas fa-envelope text-primary"></i>
+                <span>@(Model.Email ?? "Chưa cập nhật email")</span>
+            </div>
+            <div class="mochi-info-row">
+                <i class="fas fa-calendar-alt text-primary"></i>
+                <span>Ứng tuyển ngày @Model.create_at.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+            <div class="mochi-info-row">
+                <i class="fas fa-briefcase text-primary"></i>
+                <span>@(Model.post_Job?.job_name ?? "Tin tuyển dụng")</span>
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.url_cv))
+        {
+            <button type="button" class="btn btn-primary w-100 mt-4" id="openPdfButton">
+                <i class="fas fa-file-pdf me-2"></i>Xem CV ứng viên
+            </button>
+        }
+    </aside>
 
-    document.getElementById('openPdfButton').addEventListener('click', function () {
-        document.getElementById('pdfContainer').style.display = 'block';
-        document.getElementById('pdfFrame').src = '@Model.url_cv';
+    <section class="mochi-card p-4">
+        <div class="mochi-kv mb-4">
+            <div class="key">Thư giới thiệu</div>
+            <div class="val fw-normal">@(!string.IsNullOrWhiteSpace(Model.cover_letter) ? Model.cover_letter : "Ứng viên chưa gửi thư giới thiệu.")</div>
+        </div>
+
+        <form asp-area="Company" asp-controller="Home" asp-action="UpdateFeedback" method="post" class="mochi-form-card p-0">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" name="id" value="@Model.Id" />
+            <label for="feedback">Phản hồi nhà tuyển dụng</label>
+            <textarea id="feedback" name="Feedback" class="form-control" rows="8" placeholder="Nhập phản hồi lịch sự, rõ ràng để ứng viên dễ theo dõi.">@Model.Feedback</textarea>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Home" asp-action="ViewListApplyJob">Hủy</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Lưu phản hồi
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.url_cv))
+{
+    <div id="pdfContainer" class="mochi-cv-overlay" aria-hidden="true">
+        <div class="mochi-cv-shell">
+            <div class="mochi-cv-bar">
+                <strong>CV của @Model.FullName</strong>
+                <button id="closePdfButton" type="button" class="btn mochi-btn-soft">
+                    <i class="fas fa-times me-2"></i>Đóng
+                </button>
+            </div>
+            <iframe id="pdfFrame" class="mochi-cv-frame" title="CV ứng viên"></iframe>
+        </div>
+    </div>
+}
+
+<script>
+    const openPdfButton = document.getElementById('openPdfButton');
+    const closePdfButton = document.getElementById('closePdfButton');
+    const pdfContainer = document.getElementById('pdfContainer');
+    const pdfFrame = document.getElementById('pdfFrame');
+
+    openPdfButton?.addEventListener('click', function () {
+        pdfContainer?.classList.add('is-open');
+        pdfContainer?.setAttribute('aria-hidden', 'false');
+        if (pdfFrame) {
+            pdfFrame.src = '@Model.url_cv';
+        }
     });
 
-    document.getElementById('closePdfButton').addEventListener('click', function () {
-        document.getElementById('pdfContainer').style.display = 'none';
-        document.getElementById('pdfFrame').src = '';
+    closePdfButton?.addEventListener('click', function () {
+        pdfContainer?.classList.remove('is-open');
+        pdfContainer?.setAttribute('aria-hidden', 'true');
+        if (pdfFrame) {
+            pdfFrame.src = '';
+        }
     });
 </script>

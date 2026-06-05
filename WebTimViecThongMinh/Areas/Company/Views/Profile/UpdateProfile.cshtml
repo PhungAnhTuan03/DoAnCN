@@ -1,136 +1,122 @@
-﻿@model WebTimViecThongMinh.Models.ApplicationUser
+@model WebTimViecThongMinh.Models.ApplicationUser
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Cập nhật profile công ty";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
 }
-<h1>Cập nhật thông tin Profile </h1>
-<hr />
-<div class="container-fluid  bg-white mt-5 mb-5">
-    <div class="row">
-        <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="col-md-5 border-right">
-                <div class="p-3 py-5">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3 style="font-family:'Times New Roman'" class="text-right">Thông tin nhà tuyển dụng</h3>
-                    </div>
-                    <div class="row mt-2">
-                        <div class="col-md-6">
-                            <label asp-for="company_name" style="font-family:'Times New Roman';font-size:20px"
-                                   class="control-label">Tên công ty</label>
-                            <input asp-for="company_name" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="company_name" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="contact_no" style="font-family:'Times New Roman';font-size:20px" class="control-label">
-                                Số
-                                điện thoại công ty
-                            </label>
-                            <input asp-for="contact_no" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="contact_no" class="text-danger"></span>
-                        </div>
 
-                        <div class="col-md-12">
-                            <label asp-for="website" style="font-family:'Times New Roman';font-size:20px"
-                                   class="control-label">Website</label>
-                            <input asp-for="website" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="website" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="Email" style="font-family:'Times New Roman';font-size:20px" class="control-label">
-                                Email
-                            </label>
-                            <input asp-for="Email" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="Email" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="row mt-3">
-                        <div class="col-md-6">
-                            <label asp-for="fullname" style="font-family:'Times New Roman';font-size:20px" class="control-label">
-                                Tên
-                                cá nhân
-                            </label>
-                            <input asp-for="fullname" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="fullname" class="text-danger"></span>
-                        </div>
-
-
-                        <div class="col-md-6">
-                            <label asp-for="category" style="font-family:'Times New Roman';font-size:20px" class="control-label">
-                                Loai cong  ty
-                            </label>
-                            <input asp-for="category" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="category" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="mobile_no" style="font-family:'Times New Roman';font-size:20px" class="control-label">
-                                Số
-                                điện thoại cá nhân
-                            </label>
-                            <input asp-for="mobile_no" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="mobile_no" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="position_title" style="font-family:'Times New Roman';font-size:20px"
-                                   class="control-label">Vị trí công tác</label>
-                            <select asp-for="position_title" style="font-family:'Times New Roman';font-size:18px"
-                                    class="form-control">
-                                <option value="">Chọn vị trí công tác</option>
-                                <option value="Nhân viên">Nhân viên</option>
-                                <option value="Quản lý">Quản lý</option>
-                                <option value="Trưởng phòng">Trưởng phòng</option>
-                                <option value="Giám đốc">Giám đốc</option>
-                            </select>
-                            <span asp-validation-for="position_title" class="text-danger"></span>
-                        </div>
-
-                        <div class="col-md-12">
-                            <label asp-for="address" style="font-family:'Times New Roman';font-size:20px">Địa điểm công ty</label>
-                            <input asp-for="address" style="font-family:'Times New Roman';font-size:18px" class="form-control" />
-                            <span asp-validation-for="address" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <label asp-for="introduce_company" style="font-family:'Times New Roman';font-size:20px"
-                                   class="control-label">Giới thiệu về công ty</label>
-                            <textarea asp-for="introduce_company" class="form-control"
-                                      style="font-family:'Times New Roman';height: 200px;font-size:18px"></textarea>
-                            <span asp-validation-for="introduce_company" class="text-danger"></span>
-                        </div>
-                        <div class="form-group">
-                            <label asp-for="@Model.image_url">Logo công ty</label>
-                            <input type="file" asp-for="@Model.image_url" class="form-control" id="imageInput" accept="image/*" />
-                            <img src="@Model.image_url" alt="Logo công ty" style="max-width:200px;" id="previewImage" />
-                            <span asp-validation-for="@Model.image_url" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="mt-5 text-center">
-                        <input type="submit" value="Save" class="btn btn-primary" />
-                    </div>
-                </div>
-            </div>
-        </form>
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-edit"></i> Chỉnh sửa hồ sơ</div>
+        <h1>Cập nhật profile công ty</h1>
+        <p class="text-muted mb-0">Cập nhật thông tin hiển thị với ứng viên và dữ liệu quản lý tuyển dụng.</p>
     </div>
+    <a class="btn mochi-btn-soft" asp-action="Index">
+        <i class="fas fa-arrow-left me-2"></i>Trở về
+    </a>
 </div>
 
-<div>
-    <a class="btn btn-primary" href="/Company/Profile/Index/">Trở về</a>
-</div>
+<form asp-action="UpdateProfile" method="post" enctype="multipart/form-data" class="mochi-form-grid">
+    <div asp-validation-summary="ModelOnly" class="text-danger" style="grid-column: 1 / -1;"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <section class="mochi-card mochi-form-card">
+        <h2 class="h4 mb-3">Thông tin công ty</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="company_name">Tên công ty</label>
+                <input asp-for="company_name" class="form-control" placeholder="VD: KingJob Technology" />
+                <span asp-validation-for="company_name" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="category">Loại công ty</label>
+                <input asp-for="category" class="form-control" placeholder="VD: Công nghệ, phần mềm" />
+                <span asp-validation-for="category" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="website">Website</label>
+                <input asp-for="website" class="form-control" placeholder="https://..." />
+                <span asp-validation-for="website" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="address">Địa điểm công ty</label>
+                <input asp-for="address" class="form-control" placeholder="Nhập địa chỉ công ty" />
+                <span asp-validation-for="address" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="introduce_company">Giới thiệu công ty</label>
+                <textarea asp-for="introduce_company" class="form-control" rows="7" placeholder="Viết ngắn gọn về quy mô, sản phẩm, môi trường làm việc..."></textarea>
+                <span asp-validation-for="introduce_company" class="text-danger"></span>
+            </div>
+        </div>
+    </section>
+
+    <aside class="mochi-card mochi-form-card">
+        <h2 class="h4 mb-3">Liên hệ và logo</h2>
+        <div class="text-center mb-4">
+            <img src="@(string.IsNullOrWhiteSpace(Model.image_url) ? "/img/hih.png" : Model.image_url)" alt="Logo công ty" class="mochi-profile-photo" id="previewImage" />
+        </div>
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="fullname">Người đại diện</label>
+                <input asp-for="fullname" class="form-control" placeholder="Tên người phụ trách tuyển dụng" />
+                <span asp-validation-for="fullname" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="position_title">Vị trí công tác</label>
+                <select asp-for="position_title" class="form-control">
+                    <option value="">Chọn vị trí công tác</option>
+                    <option value="Nhân viên">Nhân viên</option>
+                    <option value="Quản lý">Quản lý</option>
+                    <option value="Trưởng phòng">Trưởng phòng</option>
+                    <option value="Giám đốc">Giám đốc</option>
+                </select>
+                <span asp-validation-for="position_title" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="contact_no">Số điện thoại công ty</label>
+                <input asp-for="contact_no" class="form-control" />
+                <span asp-validation-for="contact_no" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="mobile_no">Số điện thoại cá nhân</label>
+                <input asp-for="mobile_no" class="form-control" />
+                <span asp-validation-for="mobile_no" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label for="imageInput">Logo công ty</label>
+                <input type="file" name="image_url" class="form-control" id="imageInput" accept="image/*" />
+                <span asp-validation-for="image_url" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a class="btn mochi-btn-soft" asp-action="Index">Hủy</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-2"></i>Lưu thay đổi
+            </button>
+        </div>
+    </aside>
+</form>
 
 <script>
-    document.querySelectorAll('input[type="file"]').forEach(input => {
-        input.addEventListener('change', function (event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const img = document.getElementById("previewImage")
-                    img.src = e.target.result
-                };
-                reader.readAsDataURL(file);
+    document.getElementById('imageInput')?.addEventListener('change', function (event) {
+        const file = event.target.files?.[0];
+        if (!file) {
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const img = document.getElementById('previewImage');
+            if (img) {
+                img.src = e.target.result;
             }
-        });
+        };
+        reader.readAsDataURL(file);
     });
 </script>
-
-

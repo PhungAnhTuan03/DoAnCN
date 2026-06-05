@@ -1,42 +1,45 @@
-﻿@model WebTimViecThongMinh.Models.ApplicationUser
+@model WebTimViecThongMinh.Models.ApplicationUser
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Thông tin Admin";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
 }
-<div class="container-fluid bg-white mt-5 mb-5">
-    <div class="row">
-        <div class="col-md-3 border-right">
-            <div class="d-flex flex-column align-items-center text-center p-3 py-5">
-                @if (Model != null && Model.image_url != null)
-                {
-                    <img class="rounded-circle mt-5" width="150px" src="@Model.image_url">
-                }
-                <span style="font-family:'Times New Roman'" class="font-weight-bold"><h4>@Model.fullname</h4></span>
-            </div>
-        </div>
-        <div class="col-md-5 border-right">
-            <div class="p-3 py-5">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 style="font-family:'Times New Roman'" class="text-right">Thông tin Admin</h3>
-                </div>
-                <div class="row mt-2">
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Họ tên</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.fullname</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Email</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.Email</div>
-                    </div>
-                    <div class="col-md-12">
-                        <label class="labels" style="font-family:'Times New Roman';font-size:20px">Số điện thoại</label>
-                        <div class="form-control" style="font-family:'Times New Roman';font-size:18px">@Model.mobile_no</div>
-                    </div>
-                </div>
-                <div class="btn btn-primary mt-5 text-center" style="color:white">
-                    <a asp-action="UpdateProfile" style="font-family:'Times New Roman';font-size:20px; color: white" asp-route-id="@Model.Id">Chỉnh sửa thông tin</a>
-                </div>
-            </div>
-        </div>
+
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-user-tie"></i> Tài khoản quản trị</div>
+        <h1>Thông tin Admin</h1>
+        <p class="text-muted mb-0">Quản lý thông tin cá nhân dùng trong khu vực quản trị KingJob.</p>
     </div>
+    <a class="btn btn-primary" asp-action="UpdateProfile"><i class="fas fa-edit me-2"></i>Chỉnh sửa thông tin</a>
+</div>
+
+<div class="mochi-profile-grid">
+    <aside class="mochi-card p-4 text-center">
+        <img class="mochi-profile-photo" src="@(string.IsNullOrWhiteSpace(Model.image_url) ? "/img/hih.png" : Model.image_url)" alt="@Model.fullname">
+        <h3 class="mt-3 mb-1">@(Model.fullname ?? "Admin")</h3>
+        <p class="text-muted mb-3">@Model.Email</p>
+        <span class="mochi-status"><i class="fas fa-shield-alt"></i>Quản trị viên</span>
+    </aside>
+
+    <section class="mochi-card p-4">
+        <h3 class="mb-3">Thông tin liên hệ</h3>
+        <div class="mochi-kv-grid">
+            <div class="mochi-kv">
+                <div class="key">Họ tên</div>
+                <div class="val">@(Model.fullname ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Email</div>
+                <div class="val">@Model.Email</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Số điện thoại</div>
+                <div class="val">@(Model.mobile_no ?? "Chưa cập nhật")</div>
+            </div>
+            <div class="mochi-kv">
+                <div class="key">Ngày cập nhật</div>
+                <div class="val">@string.Format("{0:dd/MM/yyyy}", Model.update_at)</div>
+            </div>
+        </div>
+    </section>
 </div>

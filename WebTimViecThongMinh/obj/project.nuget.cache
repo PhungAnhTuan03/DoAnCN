@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "inK9TfBFUtcvYPTgoyoRQUqzV5V4hYsJw0cFDCYtSTgARGJMQcdpcq2KkP9vMw/lc8aG2k1aWXA+P6EfXyqc2g==",
+  "dgSpecHash": "dEnHuRcfoh9HY4kIfi1NhfH+QZNo0Yttq5CsgBrcFQV8OtFCtSlWzm3zrj2qmaJ7k7nDpGW8onv5Io0uD6zRKw==",
   "success": true,
-  "projectFilePath": "E:\\Doancosobackup\\doancoso\\WebTimViecThongMinh\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj",
+  "projectFilePath": "E:\\Duanvuive\\Website_Timviec\\DoAnCN\\WebTimViecThongMinh\\WebTimViecThongMinh.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Tuan\\.nuget\\packages\\azure.core\\1.35.0\\azure.core.1.35.0.nupkg.sha512",
     "C:\\Users\\Tuan\\.nuget\\packages\\azure.identity\\1.10.3\\azure.identity.1.10.3.nupkg.sha512",

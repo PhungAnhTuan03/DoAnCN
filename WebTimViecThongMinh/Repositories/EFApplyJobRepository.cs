@@ -14,13 +14,12 @@ namespace WebTimViecThongMinh.Repositories
         }
         public async Task<IEnumerable<ApplyJob>> GetAllAsync()
         {
-            //bao gồm danh mục, nếu không có sẽ ko ra danh mục
-            var applicationDbContext = await _context.apply_Jobs
+            return await _context.apply_Jobs
+                .AsNoTracking()
                 .Include(b => b.post_Job)
                 .Include(b => b.applicationUser)
+                .OrderByDescending(b => b.create_at)
                 .ToListAsync();
-
-            return await _context.apply_Jobs.ToListAsync();
         }
 
 
@@ -28,9 +27,11 @@ namespace WebTimViecThongMinh.Repositories
         {
             //bao gồm danh mục, nếu không có sẽ ko ra danh mục
             var applicationDbContext = await _context.apply_Jobs
+                .AsNoTracking()
                 .Include(b => b.post_Job)
                 .Include(b => b.applicationUser)
-                .Where(b => b.applicationUser.Id == id)
+                .Where(b => b.applicationUserId == id)
+                .OrderByDescending(b => b.create_at)
                 .ToListAsync();
 
             return applicationDbContext;
@@ -40,9 +41,12 @@ namespace WebTimViecThongMinh.Repositories
         {
             //bao gồm danh mục, nếu không có sẽ ko ra danh mục
             var applicationDbContext = await _context.apply_Jobs
+                .AsNoTracking()
                 .Include(b => b.post_Job)
+                    .ThenInclude(p => p.applicationUser)
                 .Include(b => b.applicationUser)
-                 .Where(b => b.post_Job.applicationUser.Id == id)
+                .Where(b => b.application_userId == id)
+                .OrderByDescending(b => b.create_at)
                 .ToListAsync();
 
             return applicationDbContext;
@@ -51,11 +55,11 @@ namespace WebTimViecThongMinh.Repositories
 
         public async Task<ApplyJob> GetByIdAsync(int id)
         {
-            var applicationDbContext = await _context.apply_Jobs
+            return await _context.apply_Jobs
                 .Include(b => b.post_Job)
+                    .ThenInclude(p => p.applicationUser)
                 .Include(b => b.applicationUser)
-                .ToListAsync();
-            return await _context.apply_Jobs.FindAsync(id);
+                .FirstOrDefaultAsync(b => b.Id == id);
         }
 
         public async Task AddAsync(ApplyJob apply_Job)
@@ -70,11 +74,14 @@ namespace WebTimViecThongMinh.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task? DeleteAsync(int id)
+        public async Task DeleteAsync(int id)
         {
             var apply_Job = await _context.apply_Jobs.FindAsync(id);
-            _context.apply_Jobs.Remove(apply_Job);
-            await _context.SaveChangesAsync();
+            if (apply_Job != null)
+            {
+                _context.apply_Jobs.Remove(apply_Job);
+                await _context.SaveChangesAsync();
+            }
         }
         public async Task<int> CountAllJobSeekerByIdCompany(string idCompany)
         {

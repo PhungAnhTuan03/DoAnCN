@@ -104,6 +104,10 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
         public async Task<IActionResult> Index()
         {
             var find_company = await _userManager.GetUserAsync(User);
+            if (find_company == null)
+            {
+                return NotFound("Chưa đăng nhập");
+            }
             //Tổng tiền nạp 
             ViewBag.TotalPayment = await _vpnPayRepository.TotalMoneyByCompanyId(find_company.Id);
             //Tổng ứng viên nôp cv
@@ -114,10 +118,6 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             ViewBag.CountPost = find_company.PostCount;
             //Tổng số lượng bài đã đăng
             ViewBag.CountPosted = await _post_job.CountAllPostByIdCompany(find_company.Id);
-            if (find_company == null)
-            {
-                return NotFound("Chưa đăng nhập");
-            }
             return View(find_company);
         }
         // GET: Company/Home
@@ -205,10 +205,19 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
         public async Task<IActionResult> CreatePostJob()
         {
             var find_company = await _userManager.GetUserAsync(User);
+            if (find_company == null)
+            {
+                return NotFound("Chưa đăng nhập");
+            }
+
             if (find_company.PostCount <= 0)
             {
-                return BadRequest("Hettien");
+                ViewBag.NoPostQuota = true;
+                ViewBag.PostCount = find_company.PostCount;
+                return View(new PostJob());
             }
+            ViewBag.NoPostQuota = false;
+            ViewBag.PostCount = find_company.PostCount;
             var locations = await _locationRepository.GetAllAsync();
             var experiences = await _experience.GetAllAsync();
             var majors = await _major.GetAllAsync();
@@ -218,24 +227,31 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             return View();
         }
 
-        // POST: Company/Home/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,job_name,job_description,required_skill,benefit,employmentType,salary_min,salary_max,detail_location,apply_date,job_LocationId,experienceId,majorId")] PostJob post_job, List<IFormFile> post_Job_Images)
         {
-            /*   if (ModelState.IsValid)
-               {*/
-            //Lấy ra id công ty đăng baì
             var find_company = await _userManager.GetUserAsync(User);
+            if (find_company == null)
+            {
+                return NotFound("Chưa đăng nhập");
+            }
+
             if (find_company != null)
             {
                 post_job.applicationUserId = find_company.Id;
             }
             if (find_company.PostCount <= 0)
             {
-                return BadRequest("Hettien");
+                ViewBag.NoPostQuota = true;
+                ViewBag.PostCount = find_company.PostCount;
+                var locations = await _locationRepository.GetAllAsync();
+                var experiences = await _experience.GetAllAsync();
+                var majors = await _major.GetAllAsync();
+                ViewBag.Locations = new SelectList(locations, "Id", "province_name");
+                ViewBag.Experiences = new SelectList(experiences, "Id", "experience_name");
+                ViewBag.Majors = new SelectList(majors, "Id", "major_name");
+                return View("CreatePostJob", post_job);
             }
             if (post_Job_Images != null)
             {
@@ -310,9 +326,6 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             return View(post_job);
         }
 
-        // POST: Company/Home/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,job_name,job_description,required_skill,benefit,employmentType,salary_min,salary_max,detail_location,apply_date,job_LocationId,experienceId,majorId")] PostJob post_job, List<IFormFile> post_Job_Images)

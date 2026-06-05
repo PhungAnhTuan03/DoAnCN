@@ -1,0 +1,767 @@
+:root {
+    --mochi-cream: #fffaf5;
+    --mochi-white: #ffffff;
+    --mochi-lavender: #e8e0f0;
+    --mochi-lavender-deep: #d4c8e8;
+    --mochi-peach: #ffe5e5;
+    --mochi-coral: #ff9b9b;
+    --mochi-coral-hover: #ff8585;
+    --mochi-mint: #e0f5ee;
+    --mochi-sage: #7faa8b;
+    --mochi-text: #6b5252;
+    --mochi-muted: #8b7878;
+    --mochi-shadow: 0 18px 50px rgba(107, 82, 82, 0.12);
+}
+
+body.mochi-theme {
+    font-family: "Nunito", "Inter", sans-serif;
+    background: var(--mochi-cream);
+    color: var(--mochi-text);
+}
+
+.mochi-theme h1,
+.mochi-theme h2,
+.mochi-theme h3,
+.mochi-logo {
+    font-family: "Comfortaa", "Nunito", cursive;
+}
+
+.mochi-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.mochi-shape {
+    position: absolute;
+    border-radius: 999px;
+    opacity: .55;
+    animation: mochiFloat 18s ease-in-out infinite;
+}
+
+.mochi-shape.one { width: 280px; height: 280px; background: var(--mochi-lavender); top: 6%; left: -80px; }
+.mochi-shape.two { width: 210px; height: 210px; background: var(--mochi-peach); right: -60px; top: 46%; animation-delay: -5s; }
+.mochi-shape.three { width: 180px; height: 180px; background: var(--mochi-mint); right: 12%; top: 18%; animation-delay: -10s; }
+
+@keyframes mochiFloat {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(22px, -18px) rotate(5deg); }
+}
+
+.mochi-nav {
+    background: rgba(255, 250, 245, .86);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 34px rgba(107, 82, 82, .08);
+    border-bottom: 1px solid rgba(212, 200, 232, .55);
+}
+
+.mochi-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #d97b7b;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.mochi-blob {
+    width: 38px;
+    height: 34px;
+    border-radius: 50% 50% 46% 46% / 62% 62% 40% 40%;
+    background: linear-gradient(180deg, var(--mochi-peach), var(--mochi-coral));
+    box-shadow: inset -7px -7px 14px rgba(255, 133, 133, .3);
+}
+
+.mochi-link {
+    color: var(--mochi-text) !important;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 8px 16px !important;
+}
+
+.mochi-link:hover,
+.mochi-link.active {
+    color: #d97b7b !important;
+    background: rgba(255, 155, 155, .16);
+}
+
+.mochi-btn,
+.btn-primary {
+    background: var(--mochi-coral) !important;
+    border-color: var(--mochi-coral) !important;
+    color: #fff !important;
+    border-radius: 999px;
+    font-weight: 800;
+    box-shadow: 0 10px 26px rgba(255, 155, 155, .32);
+}
+
+.mochi-btn:hover,
+.btn-primary:hover {
+    background: var(--mochi-coral-hover) !important;
+    border-color: var(--mochi-coral-hover) !important;
+}
+
+.mochi-panel,
+.job-item,
+.testimonial-item,
+.mochi-card {
+    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(212, 200, 232, .55);
+    border-radius: 28px;
+    box-shadow: var(--mochi-shadow);
+}
+
+.mochi-hero {
+    min-height: 82vh;
+    display: grid;
+    align-items: center;
+    padding: 112px 0 44px;
+}
+
+.mochi-badge {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: #ffdbdb;
+    color: #d97b7b;
+    font-weight: 800;
+}
+
+.mochi-hero h1 {
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
+    line-height: 1.08;
+    margin: 22px 0;
+}
+
+.mochi-hero h1 span {
+    background: linear-gradient(135deg, var(--mochi-coral), var(--mochi-sage));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.mochi-search {
+    padding: 24px;
+    margin-top: 26px;
+}
+
+.mochi-search-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+}
+
+.mochi-search .form-control,
+.mochi-search .form-select,
+.mochi-tool textarea,
+.mochi-tool input {
+    border-radius: 18px;
+    border: 1px solid var(--mochi-lavender-deep);
+    padding: 13px 16px;
+}
+
+.mochi-job-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 24px;
+}
+
+.mochi-job-card {
+    padding: 22px;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.mochi-job-top {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.mochi-company-logo,
+.mochi-job-logo {
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
+    border: 1px solid rgba(212, 200, 232, .65);
+    object-fit: contain;
+    background: #fff;
+    padding: 8px;
+    flex: 0 0 auto;
+}
+
+.mochi-job-title {
+    color: #302a2a;
+    text-decoration: none;
+    font-weight: 900;
+}
+
+.mochi-job-title:hover {
+    color: #d97b7b;
+}
+
+.mochi-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    color: var(--mochi-muted);
+    font-weight: 700;
+    font-size: .95rem;
+}
+
+.mochi-card-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.mochi-btn-soft,
+.btn-light {
+    background: #fff5f5 !important;
+    border: 1px solid rgba(255, 155, 155, .35) !important;
+    color: #d97b7b !important;
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+.mochi-job-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 70px rgba(107, 82, 82, .16);
+}
+
+.mochi-match {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #5f9a79;
+    background: var(--mochi-mint);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-weight: 800;
+    font-size: .86rem;
+}
+
+.mochi-dashboard {
+    min-height: 100vh;
+    padding-top: 82px;
+}
+
+.mochi-sidebar {
+    background: rgba(255,255,255,.86);
+    border-right: 1px solid rgba(212, 200, 232, .55);
+    box-shadow: var(--mochi-shadow);
+    min-height: calc(100vh - 82px);
+    position: sticky;
+    top: 82px;
+}
+
+.mochi-sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--mochi-text);
+    text-decoration: none;
+    font-weight: 800;
+    padding: 12px 16px;
+    border-radius: 18px;
+    margin-bottom: 8px;
+}
+
+.mochi-sidebar a:hover,
+.mochi-sidebar a.active {
+    background: var(--mochi-peach);
+    color: #d97b7b;
+}
+
+.mochi-nav-dropdown {
+    position: relative;
+}
+
+.mochi-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 250px;
+    z-index: 1050;
+    background: rgba(255, 255, 255, .98);
+    border: 1px solid rgba(212, 200, 232, .75);
+    border-radius: 18px;
+    box-shadow: var(--mochi-shadow);
+    padding: 10px;
+}
+
+.mochi-nav-dropdown:hover .mochi-dropdown-menu,
+.mochi-nav-dropdown:focus-within .mochi-dropdown-menu,
+.dropdown:hover > .dropdown-menu {
+    display: block;
+}
+
+.mochi-dropdown-menu a,
+.mochi-dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 14px;
+    color: var(--mochi-text);
+    font-weight: 800;
+    padding: 10px 12px;
+    text-decoration: none;
+}
+
+.mochi-dropdown-menu a:hover,
+.mochi-dropdown-menu .dropdown-item:hover {
+    background: var(--mochi-peach);
+    color: #d97b7b;
+}
+
+.mochi-user-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--mochi-text) !important;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.mochi-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: 0 8px 22px rgba(107, 82, 82, .13);
+}
+
+.mochi-content {
+    padding: 30px;
+}
+
+.mochi-app-shell {
+    max-width: 1720px;
+    margin: 0 auto;
+    padding: 28px clamp(18px, 3vw, 52px) 52px;
+}
+
+.mochi-admin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.mochi-admin-head h1 {
+    margin: 8px 0 0;
+}
+
+.mochi-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.mochi-stat-card {
+    padding: 20px;
+    min-height: 134px;
+}
+
+.mochi-stat-icon {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: var(--mochi-peach);
+    color: #d97b7b;
+    margin-bottom: 14px;
+}
+
+.mochi-stat-card .label {
+    color: var(--mochi-muted);
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.mochi-stat-card .value {
+    color: #302a2a;
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 900;
+}
+
+.mochi-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 18px;
+}
+
+.mochi-chart-card {
+    padding: 22px;
+    min-height: 380px;
+}
+
+.mochi-wide-chart {
+    min-height: 430px;
+}
+
+.mochi-chart-card canvas {
+    width: 100% !important;
+    max-height: 290px;
+}
+
+.mochi-wide-chart canvas {
+    max-height: 340px;
+}
+
+.mochi-data-card {
+    padding: 22px;
+}
+
+.mochi-data-card .table {
+    margin-bottom: 0;
+}
+
+.mochi-data-card th {
+    color: var(--mochi-muted);
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    border-bottom: 1px solid rgba(212, 200, 232, .65) !important;
+    white-space: nowrap;
+}
+
+.mochi-data-card td {
+    vertical-align: middle;
+    color: var(--mochi-text);
+    font-weight: 700;
+    border-color: rgba(212, 200, 232, .35);
+}
+
+.mochi-row-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 220px;
+}
+
+.mochi-row-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    object-fit: cover;
+    background: #fff;
+    border: 1px solid rgba(212, 200, 232, .65);
+}
+
+.mochi-action-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.mochi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #fff5f5;
+    color: #d97b7b;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.mochi-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.mochi-form-card {
+    padding: 24px;
+}
+
+.mochi-form-card label {
+    color: var(--mochi-text);
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.mochi-form-card .form-control,
+.mochi-form-card .form-select,
+.mochi-form-card select,
+.mochi-form-card textarea,
+.mochi-form-card input {
+    border-radius: 16px;
+    border: 1px solid rgba(212, 200, 232, .85);
+    padding: 12px 14px;
+}
+
+.mochi-form-card textarea {
+    min-height: 128px;
+}
+
+.mochi-alert {
+    padding: 22px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(255, 229, 229, .92), rgba(224, 245, 238, .8));
+    border: 1px solid rgba(212, 200, 232, .75);
+}
+
+.mochi-cv-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    padding: 28px;
+    background: rgba(48, 42, 42, .46);
+    z-index: 9999;
+}
+
+.mochi-cv-overlay.is-open {
+    display: flex;
+}
+
+.mochi-cv-shell {
+    width: min(1120px, 100%);
+    height: min(860px, calc(100vh - 56px));
+    margin: auto;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(212, 200, 232, .75);
+    box-shadow: 0 28px 80px rgba(69, 52, 52, .26);
+}
+
+.mochi-cv-bar {
+    height: 64px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(212, 200, 232, .55);
+    background: var(--mochi-cream);
+}
+
+.mochi-cv-frame {
+    width: 100%;
+    height: calc(100% - 64px);
+    border: 0;
+}
+
+.mochi-profile-grid {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.mochi-profile-photo {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 6px solid #fff;
+    box-shadow: var(--mochi-shadow);
+}
+
+.mochi-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+}
+
+.mochi-kv {
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(255, 250, 245, .86);
+    border: 1px solid rgba(212, 200, 232, .5);
+}
+
+.mochi-kv .key {
+    color: var(--mochi-muted);
+    font-weight: 900;
+    font-size: .9rem;
+    margin-bottom: 6px;
+}
+
+.mochi-kv .val {
+    color: #302a2a;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.mochi-tool {
+    padding: 24px;
+}
+
+.mochi-result {
+    min-height: 74px;
+    background: var(--mochi-cream);
+    border: 1px dashed var(--mochi-lavender-deep);
+    border-radius: 18px;
+    padding: 16px;
+    color: var(--mochi-text);
+}
+
+.mochi-progress {
+    height: 12px;
+    background: var(--mochi-lavender);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.mochi-progress span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--mochi-coral), var(--mochi-sage));
+    border-radius: inherit;
+    transition: width .4s ease;
+}
+
+.mochi-page {
+    padding: 108px 0 56px;
+}
+
+.mochi-page-compact {
+    padding: 48px 0 56px;
+}
+
+.mochi-page-head {
+    margin-bottom: 28px;
+}
+
+.mochi-page-head h1 {
+    margin: 12px 0 8px;
+}
+
+.mochi-company-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+}
+
+.mochi-company-card {
+    padding: 22px;
+}
+
+.mochi-detail-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+}
+
+.mochi-sticky {
+    position: sticky;
+    top: 104px;
+}
+
+.mochi-info-list {
+    display: grid;
+    gap: 12px;
+}
+
+.mochi-info-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(212, 200, 232, .42);
+}
+
+.mochi-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    background: var(--mochi-mint);
+    color: #5f9a79;
+}
+
+.mochi-status.waiting {
+    background: #fff0c7;
+    color: #9a7200;
+}
+
+.mochi-empty {
+    text-align: center;
+    padding: 36px;
+    color: var(--mochi-muted);
+}
+
+.mochi-theme .table {
+    color: var(--mochi-text);
+}
+
+.mochi-theme .card,
+.mochi-theme .table-responsive {
+    border-radius: 22px;
+    border: 1px solid rgba(212, 200, 232, .55);
+    box-shadow: var(--mochi-shadow);
+}
+
+@media (max-width: 992px) {
+    .mochi-search-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .mochi-search-grid .mochi-search-button {
+        grid-column: 1 / -1;
+    }
+
+    .mochi-detail-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .mochi-sticky {
+        position: static;
+    }
+
+    .mochi-sidebar {
+        min-height: auto;
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid rgba(212, 200, 232, .55);
+    }
+
+    .mochi-content {
+        padding: 18px;
+    }
+
+    .mochi-admin-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mochi-form-grid,
+    .mochi-profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .mochi-search-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mochi-job-top {
+        flex-direction: column;
+    }
+
+    .mochi-card-actions .btn {
+        width: 100%;
+    }
+}

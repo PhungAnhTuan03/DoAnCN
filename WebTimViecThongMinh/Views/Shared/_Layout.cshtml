@@ -8,52 +8,49 @@
     <meta content="" name="keywords">
     <meta content="" name="description">
     <!-- Favicon -->
-    <link href="favicon.ico" rel="icon">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+    <link href="~/favicon.ico" rel="icon">
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Comfortaa:wght@500;700&family=Heebo:wght@400;500;600&family=Inter:wght@700;800&display=swap" rel="stylesheet">
     <!-- Icon Font Stylesheet -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Libraries Stylesheet -->
     <link href="~/lib/animate/animate.min.css" rel="stylesheet">
-    <link href="~/css/profile-user.css" />
+    <link href="~/css/profile-user.css" rel="stylesheet" />
     <link href="~/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
     <!-- Customized Bootstrap Stylesheet -->
-    <link href="~/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Template Stylesheet -->
     <link href="~/css/style.css" rel="stylesheet">
+    <link href="~/css/mochi-job.css" rel="stylesheet">
 </head>
-<body>
+<body class="mochi-theme">
+    <div class="mochi-bg">
+        <span class="mochi-shape one"></span>
+        <span class="mochi-shape two"></span>
+        <span class="mochi-shape three"></span>
+    </div>
     <div class="container-fluid bg-white p-0">
         <!-- Spinner Start -->
         <!-- Spinner End -->
         <!-- Navbar Start -->
-        <nav class="navbar navbar-expand-lg bg-white navbar-light shadow sticky-top p-0">
-            <a href="index.html" class="navbar-brand d-flex align-items-center text-center py-0 px-4 px-lg-5">
-                <a asp-area="" asp-controller="Home" asp-action="Index"><h1 class="m-0 text-success">Web Tìm việc làm</h1></a>
+        <nav class="navbar navbar-expand-lg sticky-top mochi-nav px-3">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="navbar-brand mochi-logo">
+                <span class="mochi-blob"></span>
+                KingJob
             </a>
             <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarCollapse">
                 <div class="navbar-nav ms-auto p-4 p-lg-0">
-                    <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-item nav-link active">Trang chủ</a>
-                    @if (User.Identity.IsAuthenticated && User.IsInRole("Company"))
-                    {
-                        <a asp-area="Company" asp-controller="Home" asp-action="Index" class="nav-item nav-link active">Tuyển dụng</a>
-                    }
-                    @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
-                    {
-                        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="nav-item nav-link active">Quản lý</a>
-                    }
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-item nav-link mochi-link active">Trang chủ</a>
                     @* <a href="/Home/About" class="nav-item nav-link">Thông Tin</a> *@
-                    <a href="/Home/Contact" class="nav-item nav-link active">Liên Hệ</a>
-                    <a href="/Home/ListJob" class="nav-item nav-link active">Danh Sách Công Việc</a>
-                    <a href="/Home/ListCompany" class="nav-item nav-link active">Danh Sách Công Ty</a>
+                    <a href="/Home/Contact" class="nav-item nav-link mochi-link active">Liên Hệ</a>
+                    <a href="/Home/ListJob" class="nav-item nav-link mochi-link active">Danh Sách Công Việc</a>
+                    <a href="/Home/ListCompany" class="nav-item nav-link mochi-link active">Danh Sách Công Ty</a>
                 </div>
             </div>
             <partial name="_LoginPartial" />
@@ -105,22 +102,14 @@
         <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
 
         <!-- JavaScript Libraries -->
-        <!-- jQuery (bắt buộc cho Bootstrap JavaScript) -->
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
-        <!-- Bootstrap JavaScript -->
-        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-        <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
         <script src="~/lib/wow/wow.min.js"></script>
         <script src="~/lib/easing/easing.min.js"></script>
-        <script src="~/lib/waypoints/waypoints.min.js"></script>
         <script src="~/lib/owlcarousel/owl.carousel.min.js"></script>
+        <script src="~/js/mochi-job.js"></script>
 
         <!-- Template Javascript -->
-        //chatbott
-
         <script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.1.0-beta.0/libs/oversea/index.js"></script>
         <script>
             new CozeWebSDK.WebChatClient({

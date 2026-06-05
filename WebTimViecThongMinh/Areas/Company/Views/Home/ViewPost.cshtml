@@ -1,68 +1,63 @@
-﻿@model IEnumerable<WebTimViecThongMinh.Models.PostJob>
+@model IEnumerable<WebTimViecThongMinh.Models.PostJob>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Chiến dịch tuyển dụng";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
 }
-<div class="col-lg-12 grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <h2 style="margin-bottom:20px; font-family:'Times New Roman'">
-                Tin tuyển dụng
-            </h2>
-            <a asp-area="Company" asp-action="CreatePostJob"><button class="btn btn-primary">Thêm bài tuyển dụng</button></a>
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead style=" font-weight: bold; font-size: 20px;">
-                        <tr>
-                            <th style=" font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Tên công việc</th>
-                            <th style=" font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Hình thức</th>
-                            <th style=" font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Địa điểm</th>
-                            <th style=" font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Đăng ngày</th>
-                            <th style=" font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var postjob in Model)
-                        {
-                            <tr>
-                                <td style=" font-size: 20px;color:black">
-                                    <span>@postjob.job_name</span>
-                                </td>
-                                <td style=" font-size: 20px;color:black">@postjob.employmentType</td>
-                                <td style=" font-size: 20px;color:black">
-                                    <div>
-                                        <!-- Icon lịch -->
-                                        <i class="mdi mdi-map-marker" style="color:green"></i>
-                                        <!-- Hiển thị lịch -->
-                                        <span>@postjob.job_Location?.province_name</span>
-                                    </div>
-                                </td>
-                                <td style=" font-size: 20px;color:black">
-                                    <div>
-                                        <!-- Icon khu vuc -->
-                                        <i class="mdi mdi-calendar" style="color:green"></i>
-                                        <!-- Hiển thi khu vuc  -->
-                                        <span>@postjob.create_at</span>
-                                    </div>
-                                </td>
-                                <td style=" font-size: 20px;color:black">
-                                    <a class="btn btn-danger" href="#" onclick="confirmDelete(@postjob.Id)">Xóa</a>
-                                    <a class="btn btn-warning" href="/Company/Home/Edit/@postjob.Id">Sửa</a>
-                                    <a class="btn btn-info" href="/Company/Home/Details/@postjob.Id">Chi tiết</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
+
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-briefcase"></i> Chiến dịch</div>
+        <h1>Tin tuyển dụng</h1>
+        <p class="text-muted mb-0">Quản lý các vị trí đang tuyển, chỉnh sửa thông tin và xem chi tiết ứng tuyển.</p>
+    </div>
+    <a class="btn btn-primary" asp-area="Company" asp-controller="Home" asp-action="CreatePostJob"><i class="fas fa-plus me-2"></i>Thêm bài tuyển dụng</a>
+</div>
+
+<div class="mochi-data-card mochi-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tên công việc</th>
+                    <th>Hình thức</th>
+                    <th>Địa điểm</th>
+                    <th>Lương</th>
+                    <th>Đăng ngày</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var postjob in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-bold">@postjob.job_name</div>
+                            <small class="text-muted">Hạn nộp: @string.Format("{0:dd/MM/yyyy}", postjob.apply_date)</small>
+                        </td>
+                        <td><span class="mochi-pill"><i class="far fa-clock"></i>@postjob.employmentType</span></td>
+                        <td>@(postjob.job_Location?.province_name ?? "Chưa cập nhật")</td>
+                        <td>@string.Format("{0} - {1} triệu", postjob.salary_min, postjob.salary_max)</td>
+                        <td>@string.Format("{0:dd/MM/yyyy}", postjob.create_at)</td>
+                        <td>
+                            <div class="mochi-action-group">
+                                <a class="btn mochi-btn-soft btn-sm" href="/Company/Home/Details/@postjob.Id">Chi tiết</a>
+                                <a class="btn btn-warning btn-sm" href="/Company/Home/Edit/@postjob.Id">Sửa</a>
+                                <a class="btn btn-danger btn-sm" href="#" onclick="confirmDelete(@postjob.Id)">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
-@* canh bao xoa *@
-<script>
-    function confirmDelete(id) {
-        if (confirm('Bạn có chắc chắn muốn xóa bài đăng này không?')) {
-            window.location.href = '/Company/Home/DeletePostJob/' + id;
+
+@section Scripts {
+    <script>
+        function confirmDelete(id) {
+            if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
+                window.location.href = "/Company/Home/DeletePostJob/" + id;
+            }
         }
-    }
-</script>
+    </script>
+}

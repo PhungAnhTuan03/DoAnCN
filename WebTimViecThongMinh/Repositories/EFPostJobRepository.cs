@@ -15,36 +15,35 @@ namespace WebTimViecThongMinh.Repositories
         }
         public async Task<IEnumerable<PostJob>> GetAllAsync()
         {
-            //bao gồm danh mục, nếu không có sẽ ko ra danh mục
-            var applicationDbContext = await _context.post_Jobs
-                 .Include(b => b.job_Location)
+            return await _context.post_Jobs
+                .AsNoTracking()
+                .Include(b => b.job_Location)
                 .Include(b => b.major)
                 .Include(b => b.applyJobs)
                 .Include(b => b.experience)
                 .Include(b => b.applicationUser)
+                .OrderByDescending(b => b.create_at)
                 .ToListAsync();
-
-            return await _context.post_Jobs.ToListAsync();
         }
 
         public async Task<IEnumerable<PostJob>> GetAllByCompanyIdAsync(string id)
         {
-            //bao gồm danh mục, nếu không có sẽ ko ra danh mục
-            var applicationDbContext = await _context.post_Jobs
-                 .Include(b => b.job_Location)
+            return await _context.post_Jobs
+                .AsNoTracking()
+                .Include(b => b.job_Location)
                 .Include(b => b.major)
                 .Include(b => b.applyJobs)
                 .Include(b => b.experience)
                 .Include(b => b.applicationUser)
-                .Where(b => b.applicationUser.Id == id)
+                .Where(b => b.applicationUserId == id)
+                .OrderByDescending(b => b.create_at)
                 .ToListAsync();
-
-            return applicationDbContext;
         }
 
         public async Task<IEnumerable<PostJob>> GetAllRelatedJobsById(string jobMajor, int excludeJobId)
         {
             var applicationDbContext = await _context.post_Jobs
+                .AsNoTracking()
                 .Include(b => b.job_Location)
                 .Include(b => b.major)
                 .Include(b => b.applyJobs)
@@ -62,14 +61,14 @@ namespace WebTimViecThongMinh.Repositories
 
         public async Task<PostJob> GetByIdAsync(int id)
         {
-            var applicationDbContext = await _context.post_Jobs
+            return await _context.post_Jobs
                 .Include(b => b.job_Location)
                 .Include(b => b.major)
                 .Include(b => b.experience)
                 .Include(b => b.applyJobs)
                 .Include(b => b.applicationUser)
-                .ToListAsync();
-            return await _context.post_Jobs.FindAsync(id);
+                .Include(b => b.post_Job_Images)
+                .FirstOrDefaultAsync(b => b.Id == id);
         }
 
         public async Task AddAsync(PostJob post_Job)
@@ -141,34 +140,30 @@ namespace WebTimViecThongMinh.Repositories
         //}
         public async Task<IEnumerable<PostJobDto>> GetAllJobAPIAsync()
         {
-            // Nạp dữ liệu từ post_Jobs và liên kết với bảng images
-            var applicationDbContext = await _context.post_Jobs
-                .Include(b => b.experience) // Liên kết với experience
-                .Include(b => b.applicationUser) // Liên kết với applicationUser (company_name)
-                .Include(b => b.post_Job_Images) // Liên kết với bảng images (giả sử tên property là Images)
-                .OrderByDescending(b => b.create_at) // Sắp xếp theo ngày đăng giảm dần
+            return await _context.post_Jobs
+                .AsNoTracking()
+                .OrderByDescending(b => b.create_at)
+                .Select(postJob => new PostJobDto
+                {
+                    Id = postJob.Id,
+                    Title = postJob.job_name,
+                    experience = postJob.experience != null ? postJob.experience.experience_name : null,
+                    company_name = postJob.applicationUser != null ? postJob.applicationUser.company_name : null,
+                    max_salary = postJob.salary_max != null ? postJob.salary_max.ToString() : null,
+                    created_at = postJob.create_at,
+                    companyId = postJob.applicationUserId,
+                    required_skill = postJob.required_skill ?? string.Empty,
+                    detail_location = postJob.detail_location ?? string.Empty,
+                    employmentType = postJob.employmentType ?? string.Empty,
+                    Description = postJob.job_description ?? string.Empty,
+                    benefit = postJob.benefit ?? string.Empty,
+                    image_Url = postJob.applicationUser != null ? (postJob.applicationUser.image_url ?? string.Empty) : string.Empty,
+                    urlImages = postJob.post_Job_Images
+                        .Where(img => img.post_image_url != null)
+                        .Select(img => img.post_image_url!)
+                        .ToList()
+                })
                 .ToListAsync();
-
-            // Ánh xạ từ PostJob sang PostJobDto
-            var postJobDtos = applicationDbContext.Select(postJob => new PostJobDto
-            {
-                Id = postJob.Id,
-                Title = postJob.job_name,
-                experience = postJob.experience?.experience_name, // Giả sử experience có thuộc tính Name
-                company_name = postJob.applicationUser?.company_name, // Giả sử applicationUser có thuộc tính CompanyName
-                max_salary = postJob.salary_max?.ToString(), // Nếu MaxSalary là số, chuyển thành chuỗi
-                created_at = postJob.create_at,
-                companyId = postJob.applicationUserId,
-                required_skill = postJob.required_skill,
-                detail_location = postJob.detail_location,
-                employmentType = postJob.employmentType,
-                Description = postJob.job_description,
-                benefit = postJob.benefit,
-                image_Url = postJob.applicationUser.image_url,
-                urlImages = postJob.post_Job_Images?.Select(img => img.post_image_url).ToList() // Trả về danh sách URL ảnh của bài viết
-            });
-
-            return postJobDtos;
         }
 
     }

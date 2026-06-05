@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WebTimViecThongMinh")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7a2f2ca85511f0af0606d28a4fc6bb2ddab86d0c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+37988f94508c6e9ea19140c99eb031df4e3a7e95")]
 [assembly: System.Reflection.AssemblyProductAttribute("WebTimViecThongMinh")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WebTimViecThongMinh")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

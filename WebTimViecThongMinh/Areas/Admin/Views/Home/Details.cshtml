@@ -1,69 +1,67 @@
-﻿@model WebTimViecThongMinh.Models.PostJob
-
+@model WebTimViecThongMinh.Models.PostJob
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết tin tuyển dụng";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
 }
 
-<div class="col-lg-12 grid-margin stretch-card">
-    <div class="card">
-        <div class="card-body">
-            <h2 style="margin-bottom:20px; font-family:'Times New Roman'">
-                Tin tuyển dụng chi tiết
-            </h2>
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead style="font-weight: bold; font-size: 20px;">
-                        <tr>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Tên công việc</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Hình thức</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Mô tả</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Lương từ</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Địa điểm</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Đăng ngày</th>
-                            <th style="font-weight: bold; font-size: 30px;color:black; font-family:'Times New Roman'">Hạn nộp hồ sơ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td style="font-size: 20px;color:black">
-                                <span>@Model.job_name</span>
-                            </td>
-                            <td style="font-size: 20px; color: black;">
-                                <i class="fas fa-briefcase"></i> @Model.employmentType
-                            </td>
-
-                            <td style="font-size: 20px;color:black;font-size: 20px; width:500px; word-wrap: break-word; white-space: normal;"">@Model.job_description</td>
-                            <td style="font-size: 20px;color:black"><i class="far fa-money-bill-alt text-primary me-2"></i>@string.Format("{0} Triệu - {1} Triệu", @Model.salary_min, @Model.salary_max)</td>
-                            <td style="font-size: 20px;color:black">
-                                <div>
-                                    <!-- Icon địa điểm -->
-                                    <i class="fas fa-map-marker-alt" style="color:green"></i>
-                                    <!-- Hiển thị địa điểm -->
-                                    <span>@Model.job_Location?.province_name</span>
-                                </div>
-                            </td>
-                            <td style="font-size: 20px;color:black">
-                                <div>
-                                    <!-- Icon ngày -->
-                                    <i class="far fa-calendar-alt" style="color:green"></i>
-                                    <!-- Hiển thi ngày tạo -->
-                                    <span>@Model.create_at</span>
-                                </div>
-                            </td>
-
-                            <td style="font-size: 20px;color:black">
-                                <i class="far fa-calendar-alt" style="color:green"></i>
-                                 @string.Format("{0:dd/MM/yyyy}", Model.apply_date)
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-briefcase"></i> Tin tuyển dụng</div>
+        <h1>@Model.job_name</h1>
+        <p class="text-muted mb-0">Xem nhanh nội dung và thông tin kiểm duyệt của bài đăng.</p>
+    </div>
+    <div class="mochi-card-actions">
+        <a class="btn mochi-btn-soft" href="/Admin/Home/ViewPost"><i class="fas fa-arrow-left me-2"></i>Trở về</a>
+        <a class="btn btn-danger" href="#" onclick="confirmDelete(@Model.Id)"><i class="fas fa-trash me-2"></i>Xóa tin</a>
     </div>
 </div>
 
-<div>
-    <a class="btn btn-primary" href="/Admin/Home/ViewPost">Trở về</a>
+<div class="mochi-detail-shell">
+    <section class="mochi-card p-4">
+        <div class="mochi-job-top align-items-center mb-4">
+            <img class="mochi-company-logo" src="@(string.IsNullOrWhiteSpace(Model.applicationUser?.image_url) ? "/img/hih.png" : Model.applicationUser.image_url)" alt="@Model.applicationUser?.company_name">
+            <div>
+                <h3 class="mb-1">@Model.applicationUser?.company_name</h3>
+                <div class="mochi-meta">
+                    <span><i class="fa fa-map-marker-alt text-primary me-1"></i>@(Model.job_Location?.province_name ?? "Chưa cập nhật")</span>
+                    <span><i class="far fa-clock text-primary me-1"></i>@Model.employmentType</span>
+                    <span><i class="far fa-money-bill-alt text-primary me-1"></i>@string.Format("{0} - {1} triệu", Model.salary_min, Model.salary_max)</span>
+                </div>
+            </div>
+        </div>
+
+        <h4>Mô tả công việc</h4>
+        <p class="text-muted">@Model.job_description</p>
+
+        <h4 class="mt-4">Yêu cầu ứng viên</h4>
+        <p class="text-muted">@Model.required_skill</p>
+
+        <h4 class="mt-4">Quyền lợi</h4>
+        <p class="text-muted">@Model.benefit</p>
+
+        <h4 class="mt-4">Địa chỉ làm việc</h4>
+        <p class="text-muted mb-0">@Model.detail_location</p>
+    </section>
+
+    <aside class="mochi-card p-4 mochi-sticky">
+        <h4 class="mb-3">Tóm tắt bài đăng</h4>
+        <div class="mochi-info-list">
+            <div class="mochi-info-row"><i class="fas fa-briefcase text-primary"></i><span>@Model.job_name</span></div>
+            <div class="mochi-info-row"><i class="fas fa-user-tie text-primary"></i><span>@(Model.experience?.experience_name ?? "Chưa cập nhật")</span></div>
+            <div class="mochi-info-row"><i class="fas fa-map-marker-alt text-primary"></i><span>@(Model.job_Location?.province_name ?? "Chưa cập nhật")</span></div>
+            <div class="mochi-info-row"><i class="far fa-calendar-alt text-primary"></i><span>Đăng ngày: @string.Format("{0:dd/MM/yyyy}", Model.create_at)</span></div>
+            <div class="mochi-info-row"><i class="far fa-calendar-check text-primary"></i><span>Hạn nộp: @string.Format("{0:dd/MM/yyyy}", Model.apply_date)</span></div>
+        </div>
+        <a class="btn btn-primary w-100 mt-4" href="/Home/Details/@Model.Id">Xem ngoài trang ứng viên</a>
+    </aside>
 </div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id) {
+            if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
+                window.location.href = "/Admin/Home/Delete/" + id;
+            }
+        }
+    </script>
+}

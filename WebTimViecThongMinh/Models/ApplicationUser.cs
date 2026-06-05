@@ -5,9 +5,7 @@ namespace WebTimViecThongMinh.Models
 {
     public class ApplicationUser : IdentityUser
     {
-        //Gộp User, Admin, Company(Nhà tuyển dụng vào 1 object duy nhất ApplicationUser)
-        //User
-        //public string? email { get; set; }
+
         public string? mobile_no { get; set; }
         public string? city { get; set; }
         public string? fullname { get; set; }
@@ -23,30 +21,14 @@ namespace WebTimViecThongMinh.Models
         public List<ApplyJob>? apply_Jobs { get; set; }
         public List<Education>? educations { get; set; }
 
-        //Admin
-        //public string? email { get; set; }
-        //public string? fullname { get; set; }
-        //public string? mobile_no { get; set; }
-        //public string? city { get; set; }
-        //public string? image_url { get; set; }
-        //public DateTime? create_at { get; set; }
-        //public DateTime? update_at { get; set; }
-        //public int? is_active { get; set; }
-
-        //Company
-        //public string? email { get; set; }
         public string? address { get; set; } //dc cty
         public string? introduce_company { get; set; } //gt cty
         public string? company_name { get; set; }
-        //public string? mobile_no { get; set; }
-        //public string? city { get; set; }
+
         public string? contact_no { get; set; } //sdt
         public string? position_title { get; set; }
         public string? category { get; set; }
         public string? website { get; set; }
-        //public DateTime? create_at { get; set; }
-        //public DateTime? update_at { get; set; }
-        //public int? is_active { get; set; }
         public int location_id { get; set; }
         public int PostCount { get; set; }
         public List<PostJob>? post_Jobs { get; set; }

@@ -1,272 +1,150 @@
-﻿@* @model IEnumerable<WebTimViecThongMinh.Models.post_job> *@
+@model WebTimViecThongMinh.Models.ApplicationUser
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Dashboard tuyển dụng";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
 }
-<!-- right content -->
-<div @* id="content" *@>
-    <!-- topbar -->
-    <div class="topbar">
-        <nav class="navbar navbar-expand-lg navbar-light">
-            <div class="full">
-                <button type="button" id="sidebarCollapse" class="sidebar_toggle"><i class="fa fa-bars"></i></button>
-                <div class="logo_section">
-                    <a href="index.html"><img class="img-responsive" src="~/img/logo/logo.png" alt="#" /></a>
-                </div>
-                <div class="right_topbar">
-                    <div class="icon_info">
-                        <ul>
-                            <li><a href="#"><i class="fa fa-bell-o"></i><span class="badge">2</span></a></li>
-                            <li><a href="#"><i class="fa fa-question-circle"></i></a></li>
-                            <li><a href="#"><i class="fa fa-envelope-o"></i><span class="badge">3</span></a></li>
-                        </ul>
-                        <ul class="user_profile_dd">
-                            <li>
-                                <a class="dropdown-toggle" data-toggle="dropdown"><img class="img-responsive rounded-circle" src="~/img/layout_img/user_img.jpg" alt="#" /><span class="name_user">John David</span></a>
-                                <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="profile.html">My Profile</a>
-                                    <a class="dropdown-item" href="settings.html">Settings</a>
-                                    <a class="dropdown-item" href="help.html">Help</a>
-                                    <a class="dropdown-item" href="#"><span>Log Out</span> <i class="fa fa-sign-out"></i></a>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </nav>
+
+<div class="mochi-admin-head">
+    <div>
+        <div class="mochi-badge"><i class="fas fa-briefcase"></i> Company Center</div>
+        <h1>Dashboard tuyển dụng</h1>
+        <p class="text-muted mb-0">Quản lý chiến dịch tuyển dụng, CV ứng viên và lượt đăng bài của công ty.</p>
     </div>
-    <body1 class="font-montserrat">
-        <!-- Page Loader -->
+    <div class="mochi-card-actions">
+        <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Home" asp-action="ViewListApplyJob"><i class="fas fa-file-alt me-2"></i>Quản lý CV</a>
+        <a class="btn btn-primary" asp-area="Company" asp-controller="Home" asp-action="CreatePostJob"><i class="fas fa-plus me-2"></i>Đăng tin</a>
+    </div>
+</div>
 
-        <div id="main_content">
+<div class="mochi-stat-grid">
+    <div class="mochi-stat-card mochi-card">
+        <div class="mochi-stat-icon"><i class="fas fa-briefcase"></i></div>
+        <div class="label">Tin đã đăng</div>
+        <div class="value">@ViewBag.CountPosted</div>
+    </div>
+    <div class="mochi-stat-card mochi-card">
+        <div class="mochi-stat-icon"><i class="fas fa-users"></i></div>
+        <div class="label">Ứng viên nộp CV</div>
+        <div class="value">@ViewBag.CountAllJobSeekerByIdCompany</div>
+    </div>
+    <div class="mochi-stat-card mochi-card">
+        <div class="mochi-stat-icon"><i class="fas fa-hourglass-half"></i></div>
+        <div class="label">CV chưa duyệt</div>
+        <div class="value">@ViewBag.CountAllunapprovedByIdCompany</div>
+    </div>
+    <div class="mochi-stat-card mochi-card">
+        <div class="mochi-stat-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div class="label">Lượt đăng còn lại</div>
+        <div class="value">@ViewBag.CountPost</div>
+    </div>
+    <div class="mochi-stat-card mochi-card">
+        <div class="mochi-stat-icon"><i class="fas fa-wallet"></i></div>
+        <div class="label">Tổng tiền nạp</div>
+        <div class="value">@ViewBag.TotalPayment</div>
+    </div>
+</div>
 
-            <div class="section-body mt-3">
-                <div class="container-fluid">
-                    <div class="row clearfix">
-                        <div class="col-lg-12">
-                            <div class="mb-4">
-                                <h4>Thống kê</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row clearfix row-deck">
-                        <!-- Tổng số lượng bài đã đăng -->
-                        <div class="col-xl-2 col-lg-4 col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title" style="color:black; font-size:18px; font-weight:bold">Tin tuyển dụng</h3>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="number mb-0 font-32 counter">@ViewBag.CountPosted</h5>
-                                    <span class="font-12"><a href="#">Xem thêm</a></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tổng ứng viên nộp CV -->
-                        <div class="col-xl-2 col-lg-4 col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title" style="color:black; font-size:18px; font-weight:bold">Ứng viên nộp CV</h3>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="number mb-0 font-32 counter">@ViewBag.CountAllJobSeekerByIdCompany</h5>
-                                    <span class="font-12"><a href="#">Xem thêm</a></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tổng ứng viên chưa duyệt -->
-                        <div class="col-xl-2 col-lg-4 col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title" style="color:black; font-size:18px; font-weight:bold">CV chưa duyệt</h3>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="number mb-0 font-32 counter">@ViewBag.CountAllunapprovedByIdCompany</h5>
-                                    <span class="font-12"><a href="#">Xem thêm</a></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Số lượt đăng bài còn lại -->
-                        <div class="col-xl-2 col-lg-4 col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title" style="color:black; font-size:18px; font-weight:bold">Số lượt đăng bài</h3>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="number mb-0 font-32 counter">@ViewBag.CountPost</h5>
-                                    <span class="font-12"><a href="#">Xem thêm</a></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tổng tiền nạp -->
-                        <div class="col-xl-2 col-lg-4 col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title" style="color:black; font-size:18px; font-weight:bold">Tổng tiền nạp VND</h3>
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="number mb-0 font-32 counter">
-                                        @ViewBag.TotalPayment
-                                    </h5>
-
-                                    <span class="font-12"><a href="#">Xem thêm</a></span>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-                <h2>Thống kê số lượng việc làm được đăng trong năm 2024</h2>
-                <canvas id="jobStatsChart"></canvas> <!-- Xóa width và height trong canvas -->
-                <script>
-                    // Hàm fetch dữ liệu từ API
-                    async function fetchJobStats() {
-                        try {
-                            // URL của API
-                            const response = await fetch('https://localhost:7215/api/Jobs/MonthlyStatsCompany');
-                            if (!response.ok) {
-                                throw new Error('Không thể lấy dữ liệu từ API');
-                            }
-
-                            // Lấy dữ liệu từ API (dữ liệu là mảng số lượng việc làm theo tháng)
-                            const data = await response.json();
-
-                            // Tạo danh sách 12 tháng (chỉ chứa số lượng việc làm)
-                            const months = Array.from({ length: 12 }, (_, i) => `Tháng ${i + 1}`); // Nhãn trục X
-                            const jobCounts = data; // Dữ liệu trục Y (số lượng việc làm)
-
-                            // Gọi hàm vẽ biểu đồ
-                            renderChartPost(months, jobCounts);
-                        } catch (error) {
-                            console.error('Lỗi:', error);
-                        }
-                    }
-
-                    // Hàm vẽ biểu đồ
-                    function renderChartPost(labels, data) {
-                        const ctx = document.getElementById('jobStatsChart').getContext('2d');
-                        new Chart(ctx, {
-                            type: 'bar', // Loại biểu đồ cột
-                            data: {
-                                labels: labels, // Nhãn trục X (tháng)
-                                datasets: [{
-                                    label: 'Số lượng việc làm được đăng', // Tên biểu đồ
-                                    data: data, // Dữ liệu trục Y (số lượng việc làm)
-                                    backgroundColor: 'rgba(54, 162, 235, 0.2)', // Màu nền cột
-                                    borderColor: 'rgba(54, 162, 235, 1)', // Màu viền cột
-                                    borderWidth: 1 // Độ rộng viền
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                scales: {
-                                    y: {
-                                        beginAtZero: true, // Trục Y bắt đầu từ 0
-                                        title: {
-                                            display: true,
-                                            text: 'Số lượng việc làm'
-                                        }
-                                    },
-                                    x: {
-                                        title: {
-                                            display: true,
-                                            text: 'Tháng trong năm'
-                                        }
-                                    }
-                                },
-                                plugins: {
-                                    legend: {
-                                        display: true,
-                                        position: 'top'
-                                    },
-                                    tooltip: {
-                                        callbacks: {
-                                            label: function (context) {
-                                                return `Số lượng: ${context.raw}`;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        });
-                    }
-                    // Gọi hàm fetch dữ liệu từ API khi trang tải
-                    fetchJobStats();
-                </script>
-                <h2>Thống kê số tiền đã nạp trong năm 2024</h2>
-                <canvas id="depositStatsChart"></canvas>
-                <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-
-                <style>
-                    #jobStatsChart {
-                        width: 50px; /* Chiều rộng biểu đồ */
-                        height: 50px; /* Chiều cao biểu đồ */
-                        margin: 0 auto; /* Căn giữa biểu đồ */
-                    }
-
-                    #depositStatsChart {
-                        width: 50px; /* Chiều rộng biểu đồ */
-                        height: 50px; /* Chiều cao biểu đồ */
-                        margin: 0 auto; /* Căn giữa biểu đồ */
-                    }
-                </style>
-                @* thong ke so tien nap *@
-                <script>
-                    async function fetchMonthlyDeposits() {
-                        try {
-                            const response = await fetch('https://localhost:7215/api/Jobs/MonthlyDepositsCompany');
-                            if (!response.ok) {
-                                throw new Error('Không thể lấy dữ liệu từ API');
-                            }
-
-                            const data = await response.json();
-
-                            // Gọi hàm vẽ biểu đồ với mảng số tiền đã nạp
-                            renderChartMoney(data);
-                        } catch (error) {
-                            console.error('Lỗi:', error);
-                        }
-                    }
-
-                    function renderChartMoney(data) {
-                        const months = [
-                            'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
-                            'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
-                        ];
-
-                        const ctx = document.getElementById('depositStatsChart').getContext('2d');
-                        new Chart(ctx, {
-                            type: 'bar',
-                            data: {
-                                labels: months, // Nhãn trục X
-                                datasets: [{
-                                    label: 'Số tiền đã nạp VND',
-                                    data: data, // Dữ liệu trục Y
-                                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                                    borderColor: 'rgba(75, 192, 192, 1)',
-                                    borderWidth: 1
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                scales: {
-                                    y: {
-                                        beginAtZero: true
-                                    }
-                                }
-                            }
-                        });
-                    }
-                    // Gọi hàm khi trang tải
-                    fetchMonthlyDeposits();
-                </script>
+<div class="mochi-chart-grid">
+    <div class="mochi-chart-card mochi-card">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h4 class="mb-1">Tin tuyển dụng theo tháng</h4>
+                <p class="text-muted mb-0">Hiệu suất đăng tin của công ty trong năm hiện tại.</p>
             </div>
+            <span class="mochi-pill"><i class="fas fa-calendar"></i>@DateTime.Now.Year</span>
         </div>
-    </body1>
-    <!-- footer -->
-    <!-- End of Main Content -->
+        <canvas id="jobStatsChart"></canvas>
+    </div>
+    <div class="mochi-chart-card mochi-card">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h4 class="mb-1">Tiền nạp theo tháng</h4>
+                <p class="text-muted mb-0">Lịch sử nạp tiền phục vụ chiến dịch tuyển dụng.</p>
+            </div>
+            <span class="mochi-pill"><i class="fas fa-wallet"></i>VND</span>
+        </div>
+        <canvas id="depositStatsChart"></canvas>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-4">
+        <a class="mochi-card mochi-company-card d-block text-decoration-none h-100" asp-area="Company" asp-controller="Home" asp-action="ViewPost">
+            <div class="mochi-stat-icon"><i class="fas fa-list"></i></div>
+            <h4>Chiến dịch tuyển dụng</h4>
+            <p class="text-muted mb-0">Xem, sửa và quản lý toàn bộ tin đã đăng.</p>
+        </a>
+    </div>
+    <div class="col-lg-4">
+        <a class="mochi-card mochi-company-card d-block text-decoration-none h-100" asp-area="Company" asp-controller="Payment" asp-action="Purchase">
+            <div class="mochi-stat-icon"><i class="fas fa-credit-card"></i></div>
+            <h4>Nạp lượt đăng</h4>
+            <p class="text-muted mb-0">Bổ sung lượt đăng tin cho chiến dịch mới.</p>
+        </a>
+    </div>
+    <div class="col-lg-4">
+        <a class="mochi-card mochi-company-card d-block text-decoration-none h-100" asp-area="Company" asp-controller="Profile" asp-action="Index">
+            <div class="mochi-stat-icon"><i class="fas fa-building"></i></div>
+            <h4>Profile công ty</h4>
+            <p class="text-muted mb-0">Cập nhật hồ sơ để ứng viên tin tưởng hơn.</p>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const monthLabels = Array.from({ length: 12 }, (_, i) => `Tháng ${i + 1}`);
+
+        async function getChartData(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    return Array(12).fill(0);
+                }
+                return await response.json();
+            } catch {
+                return Array(12).fill(0);
+            }
+        }
+
+        function renderBarChart(canvasId, label, data, color) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || typeof Chart === "undefined") return;
+
+            new Chart(canvas.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label,
+                        data,
+                        backgroundColor: color.background,
+                        borderColor: color.border,
+                        borderWidth: 1,
+                        borderRadius: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: "rgba(212, 200, 232, .35)" } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderBarChart("jobStatsChart", "Tin tuyển dụng", await getChartData("/api/Jobs/MonthlyStatsCompany"), {
+                background: "rgba(255, 155, 155, .28)",
+                border: "rgba(255, 155, 155, 1)"
+            });
+            renderBarChart("depositStatsChart", "Tiền nạp", await getChartData("/api/Jobs/MonthlyDepositsCompany"), {
+                background: "rgba(127, 170, 139, .28)",
+                border: "rgba(127, 170, 139, 1)"
+            });
+        });
+    </script>
+}

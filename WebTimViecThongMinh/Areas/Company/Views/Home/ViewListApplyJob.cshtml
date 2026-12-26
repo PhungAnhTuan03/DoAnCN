@@ -15,7 +15,7 @@
 
 <div class="mochi-data-card mochi-card">
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle job-table">
             <thead>
                 <tr>
                     <th>Ứng viên</th>
@@ -30,32 +30,31 @@
                 @foreach (var job in Model)
                 {
                     <tr>
-                        <td>
+                        <td data-label="Ứng viên">
                             <div class="mochi-row-main">
                                 <img class="mochi-row-avatar" src="@(string.IsNullOrWhiteSpace(job.applicationUser?.image_url) ? "/img/hih.png" : job.applicationUser.image_url)" alt="@job.applicationUser?.fullname">
                                 <div>
-                                    <div class="fw-bold">@job.applicationUser?.fullname</div>
-                                    <small class="text-muted">@job.FullName</small>
+                                    <div class="fw-bold">@(job.FullName ?? job.applicationUser?.fullname)</div>
                                 </div>
                             </div>
                         </td>
-                        <td>@job.post_Job?.job_name</td>
-                        <td>
-                            <div>@job.applicationUser?.Email</div>
+                        <td data-label="Chiến dịch">@job.post_Job?.job_name</td>
+                        <td data-label="Liên hệ">
+                            <div>@(job.Email ?? job.applicationUser?.Email)</div>
                             <small class="text-muted">@job.applicationUser?.mobile_no</small>
                         </td>
-                        <td>@string.Format("{0:dd/MM/yyyy}", job.create_at)</td>
-                        <td>
-                            @if (job.Feedback == null)
+                        <td data-label="Ngày ứng tuyển">@string.Format("{0:dd/MM/yyyy}", job.create_at)</td>
+                        <td data-label="Trạng thái">
+                            @if (string.IsNullOrWhiteSpace(job.Feedback))
                             {
-                                <span class="mochi-status waiting"><i class="fas fa-clock"></i>Đang chờ</span>
+                                <span class="mochi-status waiting"><i class="fas fa-clock"></i>Chờ phản hồi</span>
                             }
                             else
                             {
-                                <span class="mochi-status"><i class="fas fa-check"></i>Đã duyệt</span>
+                                <span class="mochi-status"><i class="fas fa-check"></i>Đã phản hồi</span>
                             }
                         </td>
-                        <td>
+                        <td data-label="Thao tác">
                             <div class="mochi-action-group">
                                 <a class="btn mochi-btn-soft btn-sm" href="/Company/Home/DetailsApplyJob/@job.Id">Chi tiết</a>
                             </div>

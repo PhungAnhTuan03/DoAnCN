@@ -1,0 +1,9 @@
+@model JobAvailability
+@if (Model.CanApply)
+{
+    <a class="btn btn-primary" href="~/User/Home/Apply_job/@Model.Id">Ứng tuyển</a>
+}
+else
+{
+    <partial name="_JobStatus" model="Model" />
+}

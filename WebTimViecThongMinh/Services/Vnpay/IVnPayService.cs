@@ -1,13 +1,11 @@
-﻿using WebTimViecThongMinh.Models.Vnpay;
+using WebTimViecThongMinh.Models.Vnpay;
 
-namespace WebTimViecThongMinh.Services.Vnpay
+namespace WebTimViecThongMinh.Services.Vnpay;
+
+public interface IVnPayService
 {
-    public interface IVnPayService
-    {
-        // tạo ra URL thanh toán tại VnPay
-        string CreatePaymentUrl(PaymentInformationModel model, HttpContext context);
-        //thực thi kiểm tra thông tin giao dịch và sẽ lưu lại khi thành công
-        PaymentResponseModel PaymentExecute(IQueryCollection collections);
-
-    }
+    bool IsConfigured { get; }
+    Task<string> CreatePaymentUrlAsync(string companyId, int amount, HttpContext context);
+    PaymentResponseModel? PaymentExecute(IQueryCollection query);
+    Task<string> ConfirmAsync(PaymentResponseModel response);
 }

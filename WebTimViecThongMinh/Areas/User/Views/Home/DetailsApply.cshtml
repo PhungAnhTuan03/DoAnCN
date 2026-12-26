@@ -11,7 +11,7 @@
             <div>
                 <div class="mochi-badge"><i class="fas fa-paper-plane"></i> Hồ sơ đã ứng tuyển</div>
                 <h1>Chi tiết ứng tuyển</h1>
-                <p class="text-muted mb-0">Theo dõi thư giới thiệu và phản hồi từ nhà tuyển dụng.</p>
+                <p class="text-muted mb-0">@Model?.post_Job?.job_name · @Model?.companyName</p>
             </div>
             <a class="btn mochi-btn-soft" asp-area="User" asp-controller="Home" asp-action="ListApply">
                 <i class="fas fa-arrow-left me-2"></i>Trở về
@@ -22,11 +22,10 @@
             <aside class="mochi-card p-4 text-center">
                 <img class="mochi-profile-photo mb-3" src="@(string.IsNullOrWhiteSpace(infoUser?.image_url) ? "/img/hih.png" : infoUser.image_url)" alt="@Model?.FullName">
                 <h2 class="h4 mb-1">@(!string.IsNullOrWhiteSpace(Model?.FullName) ? Model.FullName : infoUser?.fullname ?? "Ứng viên")</h2>
-                <p class="text-muted mb-3">@(Model?.Email ?? infoUser?.Email ?? "Chưa cập nhật email")</p>
                 <div class="mochi-info-list text-start">
                     <div class="mochi-info-row">
                         <i class="fas fa-envelope text-primary"></i>
-                        <span>@(infoUser?.Email ?? Model?.Email ?? "Chưa cập nhật email")</span>
+                        <span>@(Model?.Email ?? infoUser?.Email ?? "Chưa cập nhật email")</span>
                     </div>
                     <div class="mochi-info-row">
                         <i class="fas fa-phone text-primary"></i>
@@ -37,19 +36,23 @@
                         <span>Ứng tuyển ngày @(Model != null ? Model.create_at.ToString("dd/MM/yyyy HH:mm") : "chưa rõ")</span>
                     </div>
                 </div>
+                @if (!string.IsNullOrWhiteSpace(Model?.url_cv))
+                {
+                    <a class="btn mochi-btn-soft mt-3" href="~/applications/@Model.Id/cv" target="_blank" rel="noopener">Xem CV đã nộp</a>
+                }
             </aside>
 
             <section class="mochi-card p-4">
                 <div class="mochi-kv mb-4">
                     <div class="key">Thư giới thiệu đã gửi</div>
-                    <div class="val fw-normal">@(!string.IsNullOrWhiteSpace(Model?.cover_letter) ? Model.cover_letter : "Bạn chưa gửi thư giới thiệu cho hồ sơ này.")</div>
+                    <div class="val fw-normal job-message">@(!string.IsNullOrWhiteSpace(Model?.cover_letter) ? Model.cover_letter : "Bạn chưa gửi thư giới thiệu cho hồ sơ này.")</div>
                 </div>
 
                 <div class="mochi-kv">
                     <div class="key">Phản hồi từ nhà tuyển dụng</div>
                     @if (!string.IsNullOrWhiteSpace(Model?.Feedback))
                     {
-                        <div class="val fw-normal">@Model.Feedback</div>
+                        <div class="val fw-normal job-message">@Model.Feedback</div>
                     }
                     else
                     {

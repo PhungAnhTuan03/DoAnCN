@@ -1,4 +1,5 @@
 @model WebTimViecThongMinh.Models.ApplicationUser
+@inject WebTimViecThongMinh.Services.Vnpay.PaymentUi PaymentUi
 @{
     ViewData["Title"] = "Chi tiết công ty";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
@@ -29,10 +30,13 @@
                 <i class="fas fa-map-marker-alt text-primary"></i>
                 <span>@(Model.address ?? "Chưa cập nhật địa chỉ")</span>
             </div>
-            <div class="mochi-info-row">
-                <i class="fas fa-ticket-alt text-primary"></i>
-                <span>@Model.PostCount lượt đăng còn lại</span>
-            </div>
+            @if (PaymentUi.Enabled)
+            {
+                <div class="mochi-info-row">
+                    <i class="fas fa-ticket-alt text-primary"></i>
+                    <span>@Model.PostCount lượt đăng còn lại</span>
+                </div>
+            }
         </div>
     </aside>
 

@@ -22,7 +22,7 @@ namespace WebTimViecThongMinh.Repositories
                 .Include(b => b.applyJobs)
                 .Include(b => b.experience)
                 .Include(b => b.applicationUser)
-                .OrderByDescending(b => b.create_at)
+                .OrderByDescending(b => b.create_at).ThenByDescending(b => b.Id)
                 .ToListAsync();
         }
 
@@ -36,26 +36,28 @@ namespace WebTimViecThongMinh.Repositories
                 .Include(b => b.experience)
                 .Include(b => b.applicationUser)
                 .Where(b => b.applicationUserId == id)
-                .OrderByDescending(b => b.create_at)
+                .OrderByDescending(b => b.create_at).ThenByDescending(b => b.Id)
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<PostJob>> GetAllRelatedJobsById(string jobMajor, int excludeJobId)
+        public async Task<List<PostJob>> GetRelatedAsync(PostJob source)
         {
-            var applicationDbContext = await _context.post_Jobs
-                .AsNoTracking()
-                .Include(b => b.job_Location)
-                .Include(b => b.major)
-                .Include(b => b.applyJobs)
-                .Include(b => b.experience)
-                .Include(b => b.applicationUser)
-                .Where(b => (string.IsNullOrEmpty(jobMajor) || (b.major != null && b.major.major_name == jobMajor)) // Kiểm tra nếu b.major null hoặc jobMajor không khớp
-                            && b.Id != excludeJobId) // Loại bỏ công việc hiện tại theo ID
-                .OrderByDescending(b => b.create_at) // Sắp xếp theo ngày đăng giảm dần
-                .Take(5) // Lấy tối đa 5 công việc
-                .ToListAsync();
-
-            return applicationDbContext;
+            var today = DateTime.Today;
+            var major = source.majorId;
+            var location = source.job_LocationId;
+            var type = source.employmentType;
+            return await _context.post_Jobs.AsNoTracking()
+                .Include(j => j.applicationUser)
+                .Include(j => j.job_Location)
+                .Where(j => j.Id != source.Id && j.is_active == 1 && j.applicationUserId != null
+                    && (!j.apply_date.HasValue || j.apply_date >= today)
+                    && ((major != null && j.majorId == major) ||
+                        (location != null && j.job_LocationId == location && type != null && j.employmentType == type)))
+                .OrderByDescending(j => (major != null && j.majorId == major ? 3 : 0)
+                    + (location != null && j.job_LocationId == location ? 2 : 0)
+                    + (type != null && j.employmentType == type ? 1 : 0))
+                .ThenByDescending(j => j.create_at).ThenByDescending(j => j.Id)
+                .Take(3).ToListAsync();
         }
 
 
@@ -115,34 +117,17 @@ namespace WebTimViecThongMinh.Repositories
         {
             return await _context.post_Jobs.CountAsync();
         }
-        //public async Task<IEnumerable<PostJobDto>> GetAllJobAPIAsync()
-        //{
-        //    // Bao gồm các liên kết cần thiết và sắp xếp theo ngày đăng giảm dần
-        //    var applicationDbContext = await _context.post_Jobs
-        //        .Include(b => b.experience) // Liên kết với experience
-        //        .Include(b => b.applicationUser) // Liên kết với applicationUser (company_name)
-        //        .OrderByDescending(b => b.create_at) // Sắp xếp theo ngày đăng giảm dần
-        //        .ToListAsync();
+        public async Task<IEnumerable<PostJobDto>> GetAllJobAPIAsync() =>
+            await PublicJobs().ToListAsync();
 
-        //    // Ánh xạ từ PostJob sang PostJobDto
-        //    var postJobDtos = applicationDbContext.Select(postJob => new PostJobDto
-        //    {
-        //        Id = postJob.Id,
-        //        Title = postJob.job_name,
-        //        experience = postJob.experience?.experience_name, // Giả sử experience có thuộc tính Name
-        //        company_name = postJob.applicationUser?.company_name, // Giả sử applicationUser có thuộc tính CompanyName
-        //        max_salary = postJob.salary_max?.ToString(), // Nếu MaxSalary là số, chuyển thành chuỗi
-        //        created_at = postJob.create_at,
-        //        companyId = postJob.applicationUserId,
-        //    });
+        public Task<PostJobDto?> GetJobAPIAsync(int id) =>
+            PublicJobs().FirstOrDefaultAsync(job => job.Id == id);
 
-        //    return postJobDtos;
-        //}
-        public async Task<IEnumerable<PostJobDto>> GetAllJobAPIAsync()
+        private IQueryable<PostJobDto> PublicJobs()
         {
-            return await _context.post_Jobs
+            return _context.post_Jobs
                 .AsNoTracking()
-                .OrderByDescending(b => b.create_at)
+                .OrderByDescending(b => b.create_at).ThenByDescending(b => b.Id)
                 .Select(postJob => new PostJobDto
                 {
                     Id = postJob.Id,
@@ -162,8 +147,7 @@ namespace WebTimViecThongMinh.Repositories
                         .Where(img => img.post_image_url != null)
                         .Select(img => img.post_image_url!)
                         .ToList()
-                })
-                .ToListAsync();
+                });
         }
 
     }

@@ -1,19 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
-using WebTimViecThongMinh.Models;
+﻿using WebTimViecThongMinh.Models;
 
-namespace WebTimViecThongMinh.Repositories
+namespace WebTimViecThongMinh.Repositories;
+
+public interface IVnPayRepository
 {
-    public interface IVnPayRepository
-    {
-         Task AddBillAsync(VnpayModel vnpay);
-         Task<decimal> TotalMoneyByAdmin();
-         Task<decimal> TotalMoneyByCompanyId(string idCompany);
-         Task<IEnumerable<VnpayModel>> GetAllHistoryPayByAdmin();
-
-         Task<IEnumerable<VnpayModel>> GetAllHistoryPayByIdCompany(string idCompany);
-
-         Task<VnpayModel> GetHistoryById(int idVnpay);
-         Task<VnpayModel> GetTransactionByIdAsync(string transactionId);
-
-    }
+    Task<decimal> TotalMoneyByAdmin();
+    Task<decimal> TotalMoneyByCompanyId(string companyId);
+    Task<IEnumerable<VnpayModel>> GetAllHistoryPayByIdCompany(string companyId);
+    Task<VnpayModel?> GetHistoryById(int id, string companyId);
 }

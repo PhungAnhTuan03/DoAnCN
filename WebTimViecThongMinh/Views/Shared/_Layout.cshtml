@@ -1,20 +1,17 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title> WebTimViecLam </title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
-    <!-- Favicon -->
-    <link href="~/favicon.ico" rel="icon">
+    <title>@ViewData["Title"] · KingJob</title>
+    <meta name="description" content="Tìm công việc theo kỹ năng, địa điểm và mức lương. Nộp CV và theo dõi phản hồi từ nhà tuyển dụng trên KingJob.">
+    <link href="~/img/kingjob.svg" rel="icon" type="image/svg+xml">
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Comfortaa:wght@500;700&family=Heebo:wght@400;500;600&family=Inter:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Comfortaa:wght@500;700&family=Heebo:wght@400;500;600&family=Inter:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <!-- Icon Font Stylesheet -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet" />
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" />
     <!-- Libraries Stylesheet -->
     <link href="~/lib/animate/animate.min.css" rel="stylesheet">
     <link href="~/css/profile-user.css" rel="stylesheet" />
@@ -24,9 +21,9 @@
 
     <!-- Template Stylesheet -->
     <link href="~/css/style.css" rel="stylesheet">
-    <link href="~/css/mochi-job.css" rel="stylesheet">
+    <link href="~/css/mochi-job.css" asp-append-version="true" rel="stylesheet">
 </head>
-<body class="mochi-theme">
+<body class="mochi-theme public-site">
     <div class="mochi-bg">
         <span class="mochi-shape one"></span>
         <span class="mochi-shape two"></span>
@@ -41,16 +38,24 @@
                 <span class="mochi-blob"></span>
                 KingJob
             </a>
-            <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
+            <button type="button" aria-label="Mở menu" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span aria-hidden="true" class="job-menu-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarCollapse">
                 <div class="navbar-nav ms-auto p-4 p-lg-0">
-                    <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-item nav-link mochi-link active">Trang chủ</a>
-                    @* <a href="/Home/About" class="nav-item nav-link">Thông Tin</a> *@
-                    <a href="/Home/Contact" class="nav-item nav-link mochi-link active">Liên Hệ</a>
-                    <a href="/Home/ListJob" class="nav-item nav-link mochi-link active">Danh Sách Công Việc</a>
-                    <a href="/Home/ListCompany" class="nav-item nav-link mochi-link active">Danh Sách Công Ty</a>
+                    @{
+                        var current = ViewContext.RouteData.Values["action"]?.ToString();
+                        var home = ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+                            && string.IsNullOrEmpty(ViewContext.RouteData.Values["area"]?.ToString());
+                    }
+                    @foreach (var item in new[] { ("Index", "Trang chủ"), ("ListJob", "Việc làm"), ("ListCompany", "Công ty"), ("Contact", "Liên hệ") })
+                    {
+                        var active = home && (current == item.Item1
+                            || (item.Item1 == "ListJob" && current is "Details" or "SearchJobs")
+                            || (item.Item1 == "ListCompany" && current == "DetailsCompany"));
+                        <a asp-area="" asp-controller="Home" asp-action="@item.Item1" aria-current="@(active ? "page" : null)"
+                           class="nav-item nav-link mochi-link @(active ? "active" : "")">@item.Item2</a>
+                    }
                 </div>
             </div>
             <partial name="_LoginPartial" />
@@ -61,45 +66,31 @@
                 @RenderBody()
             </main>
         </div>
-        <!-- Footer Start -->
-        <div class="container-fluid bg-dark text-white-50 footer pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
-            <div class="container py-5">
-                <div class="row g-5">
-                    <div class="col-lg-3 col-md-6">
-                        <h5 class="text-white mb-4">Liên hệ</h5>
-                        <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Quận Gò Vấp, Thành Phố Hồ Chí Minh</p>
-                        <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>0941332674</p>
-                        <p class="mb-2"><i class="fa fa-envelope me-3"></i>phungtuan23122003@gmail.com</p>
-                        <div class="d-flex pt-2">
-                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-twitter"></i></a>
-                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-facebook-f"></i></a>
-                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-youtube"></i></a>
-                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-linkedin-in"></i></a>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-md-6">
-                        <h5 class="text-white mb-4">Đăng ký</h5>
-                        <p>Hãy đăng ký ở đây để nhận những tin tức mới nhất:</p>
-                        <div class="position-relative mx-auto" style="max-width: 400px;">
-                            <input class="form-control bg-transparent w-100 py-3 ps-4 pe-5" type="text" placeholder="Email của bạn">
-                            <button type="button" class="btn btn-primary py-2 position-absolute top-0 end-0 mt-2 me-2">Đăng nhập</button>
-                        </div>
-                    </div>
-                </div>
+        <footer class="site-footer">
+            <div class="container d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                <a class="mochi-logo" href="~/"><span class="mochi-blob"></span> KingJob</a>
+                <nav aria-label="Liên kết cuối trang" class="d-flex flex-wrap gap-4">
+                    @if (home)
+                    {
+                        <button type="button" class="btn mochi-btn-soft d-lg-none" id="enable-chat">Bật trợ lý KingJob</button>
+                    }
+                    <a href="~/Home/ListJob">Việc làm</a>
+                    <a href="~/Home/ListCompany">Công ty</a>
+                    <a href="~/#cong-cu">Công cụ CV</a>
+                    <a href="~/Home/Contact">Liên hệ</a>
+                </nav>
+                <small>© @DateTime.Today.Year KingJob · Nhóm 3</small>
             </div>
-            <div class="container">
-                <div class="copyright">
-                    <div class="row justify-content-center">
-                        <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-                            <a class="border-bottom" href="#">Web tìm việc làm</a>Được thiết kế bởi Nhóm 3</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Footer End -->
+        </footer>
+        <aside class="compare-bar" hidden aria-label="Việc đã chọn">
+            <span aria-live="polite" class="compare-count"></span>
+            <div class="compare-items"></div>
+            <button type="button" class="compare-clear">Bỏ chọn</button>
+            <button type="button" class="btn btn-primary compare-go">So sánh</button>
+        </aside>
+        <script src="~/js/compare.js" asp-append-version="true" defer></script>
         <!-- Back to Top -->
-        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+        <a href="#" aria-label="Về đầu trang" class="btn btn-lg btn-primary btn-lg-square back-to-top"><span aria-hidden="true">↑</span></a>
 
         <!-- JavaScript Libraries -->
         <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -109,18 +100,35 @@
         <script src="~/lib/owlcarousel/owl.carousel.min.js"></script>
         <script src="~/js/mochi-job.js"></script>
 
-        <!-- Template Javascript -->
-        <script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.1.0-beta.0/libs/oversea/index.js"></script>
-        <script>
-            new CozeWebSDK.WebChatClient({
-                config: {
-                    bot_id: '7453312125973741569',
-                },
-                componentProps: {
-                    title: 'Coze',
-                },
-            });
-        </script>
+        @if (home)
+        {
+            <script>
+                const chatScript = document.createElement("script");
+                chatScript.src = "https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.1.0-beta.0/libs/oversea/index.js";
+                chatScript.onload = () => {
+                    if (window.CozeWebSDK?.WebChatClient) new window.CozeWebSDK.WebChatClient({
+                        config: { bot_id: '7453312125973741569' },
+                        componentProps: { title: 'KingJob' }
+                    });
+                };
+                if (window.matchMedia('(min-width: 992px)').matches) {
+                    document.head.append(chatScript);
+                } else {
+                    const chatToggle = document.getElementById('enable-chat');
+                    chatToggle.onclick = () => {
+                        chatToggle.disabled = true;
+                        chatToggle.textContent = 'Đang mở trợ lý…';
+                        chatScript.addEventListener('load', () => chatToggle.hidden = true, { once: true });
+                        chatScript.onerror = () => {
+                            chatToggle.disabled = false;
+                            chatToggle.textContent = 'Thử mở lại trợ lý';
+                            chatScript.remove();
+                        };
+                        document.head.append(chatScript);
+                    };
+                }
+            </script>
+        }
 
     </div>
 </body>

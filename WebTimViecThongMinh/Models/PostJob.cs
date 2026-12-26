@@ -17,6 +17,8 @@ namespace WebTimViecThongMinh.Models
         public DateTime? update_at { get; set; }
         public DateTime? apply_date { get; set; }
         public int? is_active { get; set; }
+        public JobAvailability Availability => new(Id, apply_date, is_active == 1 && !string.IsNullOrWhiteSpace(applicationUserId));
+        public bool AcceptsApplications => Availability.CanApply;
         public int? job_LocationId { get; set; }
         public int? experienceId { get; set; }
         //Tìm ai đăng bài

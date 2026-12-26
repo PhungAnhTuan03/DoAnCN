@@ -1,4 +1,5 @@
 @model WebTimViecThongMinh.Models.ApplicationUser
+@inject WebTimViecThongMinh.Services.Vnpay.PaymentUi PaymentUi
 @{
     ViewData["Title"] = "Dashboard quản lý";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
@@ -8,7 +9,7 @@
     <div>
         <div class="mochi-badge"><i class="fas fa-chart-line"></i> Admin Center</div>
         <h1>Dashboard quản lý</h1>
-        <p class="text-muted mb-0">Theo dõi tin tuyển dụng, ứng viên, nhà tuyển dụng, doanh thu và toàn bộ số liệu hệ thống trong một màn hình.</p>
+        <p class="text-muted mb-0">Theo dõi tin tuyển dụng, ứng viên và nhà tuyển dụng trên hệ thống.</p>
     </div>
     <div class="mochi-card-actions">
         <a class="btn mochi-btn-soft" asp-area="Admin" asp-controller="Home" asp-action="ViewPost"><i class="fas fa-list me-2"></i>Tin tuyển dụng</a>
@@ -44,14 +45,17 @@
     </div>
     <div class="mochi-stat-card mochi-card">
         <div class="mochi-stat-icon"><i class="fas fa-hourglass-half"></i></div>
-        <div class="label">CV chưa duyệt</div>
+        <div class="label">CV chưa phản hồi</div>
         <div class="value">@ViewBag.CountAllunapprovedByIdCompany</div>
     </div>
-    <div class="mochi-stat-card mochi-card">
-        <div class="mochi-stat-icon"><i class="fas fa-wallet"></i></div>
-        <div class="label">Tổng tiền nạp</div>
-        <div class="value">@ViewBag.TotalPayment</div>
-    </div>
+    @if (PaymentUi.Enabled)
+    {
+        <div class="mochi-stat-card mochi-card">
+            <div class="mochi-stat-icon"><i class="fas fa-wallet"></i></div>
+            <div class="label">Tổng tiền nạp</div>
+            <div class="value">@string.Format("{0:N0} VND", ViewBag.TotalPayment)</div>
+        </div>
+    }
 </div>
 
 <div class="mochi-chart-grid">
@@ -75,16 +79,19 @@
         </div>
         <canvas id="jobStatsChart"></canvas>
     </div>
-    <div class="mochi-chart-card mochi-card">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div>
-                <h4 class="mb-1">Tiền nạp theo tháng</h4>
-                <p class="text-muted mb-0">Tổng doanh thu nạp tiền từ nhà tuyển dụng.</p>
+    @if (PaymentUi.Enabled)
+    {
+        <div class="mochi-chart-card mochi-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-1">Tiền nạp theo tháng</h4>
+                    <p class="text-muted mb-0">Tổng doanh thu nạp tiền từ nhà tuyển dụng.</p>
+                </div>
+                <span class="mochi-pill"><i class="fas fa-wallet"></i>VND</span>
             </div>
-            <span class="mochi-pill"><i class="fas fa-wallet"></i>VND</span>
+            <canvas id="depositStatsChart"></canvas>
         </div>
-        <canvas id="depositStatsChart"></canvas>
-    </div>
+    }
 </div>
 
 <div class="row g-4 mt-1">
@@ -140,17 +147,16 @@
                         data,
                         backgroundColor: color.background,
                         borderColor: color.border,
-                        borderWidth: 1,
-                        borderRadius: 12
+                        borderWidth: 1
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    legend: { display: false },
                     scales: {
-                        y: { beginAtZero: true, grid: { color: "rgba(212, 200, 232, .35)" } },
-                        x: { grid: { display: false } }
+                        yAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: "rgba(212, 200, 232, .35)" } }],
+                        xAxes: [{ gridLines: { display: false } }]
                     }
                 }
             });
@@ -165,10 +171,13 @@
                 background: "rgba(255, 155, 155, .28)",
                 border: "rgba(255, 155, 155, 1)"
             });
-            renderBarChart("depositStatsChart", "Tiền nạp", await getChartData("/api/Jobs/MonthlyDeposits"), {
-                background: "rgba(127, 170, 139, .28)",
-                border: "rgba(127, 170, 139, 1)"
-            });
+            @if (PaymentUi.Enabled)
+            {
+                @:renderBarChart("depositStatsChart", "Tiền nạp", await getChartData("/api/Jobs/MonthlyDeposits"), {
+                @:    background: "rgba(127, 170, 139, .28)",
+                @:    border: "rgba(127, 170, 139, 1)"
+                @:});
+            }
         });
     </script>
 }

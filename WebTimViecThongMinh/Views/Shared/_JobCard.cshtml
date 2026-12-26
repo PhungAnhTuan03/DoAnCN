@@ -1,0 +1,38 @@
+@model PostJob
+@{
+    var company = Model.applicationUser;
+    var type = Model.employmentType switch { "Full-Time" => "Toàn thời gian", "Part-Time" => "Bán thời gian", "Intern" => "Thực tập", _ => Model.employmentType };
+}
+<article class="mochi-job-card job-item opening">
+    <div class="opening-top">
+        <partial name="_CompanyLogo" model="(company?.company_name, company?.image_url)" />
+        <div>
+            <a class="mochi-job-title" href="/Home/Details/@Model.Id">@Model.job_name</a>
+            <div class="employer-name">@company?.company_name</div>
+        </div>
+        @if (User.IsInRole(SD.Role_User))
+        {
+            <form asp-area="User" asp-controller="JobCart" asp-action="AddToCart" method="post" class="m-0 js-save-job-form">
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <button type="submit" class="btn save-opening" aria-label="Lưu @Model.job_name" data-save-job-id="@Model.Id"><i class="far fa-heart"></i></button>
+            </form>
+        }
+    </div>
+    <div class="opening-pay">@(Model.salary_min.HasValue && Model.salary_max.HasValue ? $"{Model.salary_min} – {Model.salary_max} triệu" : "Thỏa thuận")</div>
+    <div class="mochi-meta">
+        <span><i class="fas fa-map-marker-alt"></i> @(Model.job_Location?.province_name ?? "Chưa cập nhật")</span>
+        <span><i class="far fa-clock"></i> @type</span>
+    </div>
+    <div class="opening-dates">
+        <span>Đăng @Model.create_at?.ToString("dd/MM")</span>
+        <span>@(Model.apply_date.HasValue ? $"Hạn nộp {Model.apply_date:dd/MM/yyyy}" : "Chưa có hạn nộp")</span>
+    </div>
+    <div class="mochi-card-actions">
+        @if (Model.AcceptsApplications)
+        {
+            <label class="compare-pick" hidden><input type="checkbox" data-compare="@Model.Id" aria-label="So sánh @Model.job_name"> So sánh</label>
+        }
+        <a class="btn mochi-btn-soft" href="/Home/Details/@Model.Id">Xem</a>
+        <partial name="_ApplyAction" model="Model.Availability" />
+    </div>
+</article>

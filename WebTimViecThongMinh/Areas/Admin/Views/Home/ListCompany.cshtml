@@ -56,14 +56,14 @@
                         </td>
                         <td>
                             <div class="mochi-action-group">
-                                @if (user.is_active == 1)
-                                {
-                                    <a class="btn btn-danger btn-sm" href="/Admin/Home/deleteSoftCompany/@user.Id">Khóa</a>
-                                }
-                                else
-                                {
-                                    <a class="btn btn-primary btn-sm" href="/Admin/Home/activeSoftCompany/@user.Id">Mở</a>
-                                }
+                                <form asp-action="SetActive" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <input type="hidden" name="role" value="Company" />
+                                    <button class="btn btn-sm @(user.is_active == 1 ? "btn-danger" : "btn-primary")"
+                                            name="active" value="@(user.is_active == 1 ? "false" : "true")" type="submit">
+                                        @(user.is_active == 1 ? "Khóa" : "Mở")
+                                    </button>
+                                </form>
                                 <a class="btn mochi-btn-soft btn-sm" href="/Admin/Home/DetailsCompany/@user.Id">Chi tiết</a>
                             </div>
                         </td>

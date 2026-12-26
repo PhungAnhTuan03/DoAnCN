@@ -16,7 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using WebTimViecThongMinh.Data;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using WebTimViecThongMinh.Models;
@@ -31,7 +31,7 @@ namespace WebTimViecThongMinh.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
-        private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ApplicationDbContext _dbContext;
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
@@ -39,7 +39,7 @@ namespace WebTimViecThongMinh.Areas.Identity.Pages.Account
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
             IEmailSender emailSender,
-            RoleManager<IdentityRole> roleManager)
+            ApplicationDbContext dbContext)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -47,7 +47,7 @@ namespace WebTimViecThongMinh.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
-            _roleManager = roleManager;
+            _dbContext = dbContext;
         }
 
         /// <summary>
@@ -77,7 +77,6 @@ namespace WebTimViecThongMinh.Areas.Identity.Pages.Account
         {
             [Required(ErrorMessage = "Full Name is required.")]
             [MaxLength(50, ErrorMessage = "Full Name cannot exceed 50 characters.")]
-            [RegularExpression(@"^[a-zA-Z\s-]+$", ErrorMessage = "Full Name can only contain letters, spaces, and hyphens.")]
             [Display(Name ="FullName")]
             public string FullName { get; set; }
             /// <summary>
@@ -107,34 +106,12 @@ namespace WebTimViecThongMinh.Areas.Identity.Pages.Account
             [Display(Name = "Confirm password")]
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
             public string ConfirmPassword { get; set; }
-            public int is_active { get; set; }
-            public DateTime create_at { get; set; }
-            public string Role { get; set; }
-            public IEnumerable<SelectListItem> RoleList { get; set; }
-
+            public string Role { get; set; } = SD.Role_User;
         }
-
 
         public async Task OnGetAsync(string returnUrl = null)
         {
-            if (!_roleManager.RoleExistsAsync(SD.Role_User).GetAwaiter().GetResult())
-            {
-                _roleManager.CreateAsync(new IdentityRole(SD.Role_User)).GetAwaiter().GetResult();
-                _roleManager.CreateAsync(new IdentityRole(SD.Role_Admin)).GetAwaiter().GetResult();
-                _roleManager.CreateAsync(new IdentityRole(SD.Role_Company)).GetAwaiter().GetResult();
-            }
-
-            string defaultUserRole = SD.Role_User;
-            string defaultCompanyRole = SD.Role_Company;
-            Input = new()
-            {
-                RoleList = _roleManager.Roles.Select(x => x.Name).Select(i => new SelectListItem
-                {
-                    Text = i,
-                    Value = i,
-                    Selected = (i == defaultUserRole || i == defaultCompanyRole) // Chọn vai trò mặc định cho User và Company
-                })
-            };
+            Input = new InputModel();
             ReturnUrl = returnUrl;
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         }
@@ -143,81 +120,59 @@ namespace WebTimViecThongMinh.Areas.Identity.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
-            if (ModelState.IsValid)
+            ReturnUrl = returnUrl;
+            if (Input.Role != SD.Role_User && Input.Role != SD.Role_Company)
             {
-                var user = CreateUser();
-                //kich hoat active cho user
-                user.is_active = 1;
-                user.create_at = DateTime.Now;
-                await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
-                await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+                ModelState.AddModelError("Input.Role", "Vui lòng chọn ứng viên hoặc nhà tuyển dụng.");
+            }
+            if (!ModelState.IsValid) return Page();
+
+            var user = CreateUser();
+            user.is_active = 1;
+            user.create_at = DateTime.Now;
+            if (Input.Role == SD.Role_Company)
+                user.company_name = Input.FullName.Trim();
+            else
+                user.fullname = Input.FullName.Trim();
+
+            await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+            await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+            await using (var transaction = await _dbContext.Database.BeginTransactionAsync())
+            {
                 var result = await _userManager.CreateAsync(user, Input.Password);
-
-                var role = Input.Role;
-                if (string.IsNullOrEmpty(role))
+                if (result.Succeeded)
+                    result = await _userManager.AddToRoleAsync(user, Input.Role);
+                if (!result.Succeeded)
                 {
-                    // Nếu không có giá trị Role, mặc định sử dụng vai trò User
-                    role = SD.Role_User;
-                }
-
-                if (!await _roleManager.RoleExistsAsync(role))
-                {
-                    // Nếu vai trò không tồn tại, xử lý lỗi tại đây
-                    ModelState.AddModelError(string.Empty, "Invalid role.");
+                    foreach (var error in result.Errors)
+                        ModelState.AddModelError(string.Empty, error.Description);
                     return Page();
                 }
-
-                // Thêm người dùng vào vai trò tương ứng
-                await _userManager.AddToRoleAsync(user, role);
-
-                if (result.Succeeded)
-                {
-                    _logger.LogInformation("User created a new account with password.");
-                    //if (!string.IsNullOrEmpty(Input.Role))
-                    //{
-                    //    await _userManager.AddToRoleAsync(user, Input.Role);
-                    //}
-                    //else
-                    //{
-                    //    await _userManager.AddToRoleAsync(user, SD.Role_User);
-                    //}
-
-                    var userId = await _userManager.GetUserIdAsync(user);
-                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                    code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                    var callbackUrl = Url.Page(
-                        "/Account/ConfirmEmail",
-                        pageHandler: null,
-                        values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
-                        protocol: Request.Scheme);
-
-                    await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-
-                    if (_userManager.Options.SignIn.RequireConfirmedAccount)
-                    {
-                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
-                    }
-                    else
-                    {
-                        await _signInManager.SignInAsync(user, isPersistent: false);
-                        return LocalRedirect(returnUrl);
-                    }
-                }
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
+                await transaction.CommitAsync();
             }
-            Input.RoleList = _roleManager.Roles.Select(x => x.Name).Select(i => new SelectListItem
-            {
-                Text = i,
-                Value = i,
-                Selected = (i == SD.Role_User && Input.Role == "User") || (i == SD.Role_Company && Input.Role == "Company") // Chọn vai trò tương ứng với tab
-            });
 
-            // If we got this far, something failed, redisplay form
-            return Page();
+            _logger.LogInformation("User created a new account with password.");
+            var userId = await _userManager.GetUserIdAsync(user);
+            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            var callbackUrl = Url.Page(
+                "/Account/ConfirmEmail",
+                pageHandler: null,
+                values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
+                protocol: Request.Scheme);
+
+            await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
+                $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+
+            if (_userManager.Options.SignIn.RequireConfirmedAccount)
+            {
+                return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
+            }
+            else
+            {
+                await _signInManager.SignInAsync(user, isPersistent: false);
+                return LocalRedirect(returnUrl);
+            }
         }
 
         private ApplicationUser CreateUser()

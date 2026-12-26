@@ -70,7 +70,8 @@ namespace WebTimViecThongMinh.Repositories
 
         public async Task UpdateAsync(ApplyJob apply_Job)
         {
-            _context.apply_Jobs.Update(apply_Job);
+            _context.Entry(apply_Job).Property(a => a.Feedback).IsModified = true;
+            _context.Entry(apply_Job).Property(a => a.update_at).IsModified = true;
             await _context.SaveChangesAsync();
         }
 

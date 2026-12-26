@@ -1,293 +1,68 @@
-﻿@model PaginatedList<WebTimViecThongMinh.Models.PostJob>
+@model PaginatedList<PostJob>
 @{
-    ViewData["Title"] = "Trang chủ";
+    ViewData["Title"] = "Tìm việc làm và thực tập";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
-<style>
-    .container.bg-white {
-        width: 100% !important;
-        max-width: 100% !important;
-        padding-left: 0;
-        padding-right: 0;
-    }
-</style>
 <section class="mochi-hero">
     <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-7">
-                <div class="mochi-badge"><i class="fas fa-magic"></i> Tìm việc thông minh</div>
-                <h1>Chọn đúng việc, <span>ứng tuyển tự tin</span></h1>
-                <p class="fs-5 text-muted">KingJob gợi ý công việc, kiểm tra CV, tạo câu hỏi phỏng vấn và chỉ ra skill gap ngay trong một màn hình.</p>
+        <div class="intro-row">
+            <div>
+                <h1>Tìm việc theo <span>kỹ năng của bạn</span></h1>
+                <p>Chọn tối đa 3 vị trí để so sánh lương, yêu cầu và quyền lợi trước khi nộp CV.</p>
             </div>
-            <div class="col-lg-5">
-                <div class="mochi-card p-4 text-center">
-                    <div class="mochi-blob mx-auto mb-3" style="width: 110px; height: 96px;"></div>
-                    <h3>AI Job Companion</h3>
-                    <p class="text-muted mb-0">Tìm nhanh, hiểu rõ mức độ phù hợp, chuẩn bị tốt hơn.</p>
-                </div>
-            </div>
+            <img class="intro-art" src="~/img/career.svg" alt="" width="390" height="220">
         </div>
-
-        <form action="@Url.Action("Index", "Home")" method="get" class="mochi-search mochi-panel">
-            <div class="mochi-search-grid">
-                <input type="text" name="job_name" value="@ViewBag.JobName" class="form-control" placeholder="Tên công việc" />
-                <select name="location" class="form-select">
-                    <option value="">-- Chọn tỉnh - Thành phố --</option>
-                    <option value="Hà Nội">Hà Nội</option>
-                    <option value="Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                    <option value="Đà Nẵng">Đà Nẵng</option>
-                    <option value="Hải Phòng">Hải Phòng</option>
-                </select>
-                <select name="experience" class="form-select">
-                    <option value="">-- Chọn kinh nghiệm --</option>
-                    <option value="Không yêu cầu kinh nghiệm">Không yêu cầu kinh nghiệm</option>
-                    <option value="Dưới 1 năm">Dưới 1 năm</option>
-                    <option value="1 năm">1 năm</option>
-                    <option value="2 năm">2 năm</option>
-                    <option value="3 năm">3 năm</option>
-                    <option value="4 năm">4 năm</option>
-                    <option value="5 năm">5 năm</option>
-                    <option value="Trên 5 năm">Trên 5 năm</option>
-                </select>
-                <select name="salary" class="form-select">
-                    <option value="">-- Chọn mức lương --</option>
-                    <option value="Dưới 10 triệu">Dưới 10 triệu</option>
-                    <option value="10 - 15 triệu">10 - 15 triệu</option>
-                    <option value="15 - 20 triệu">15 - 20 triệu</option>
-                    <option value="20 - 25 triệu">20 - 25 triệu</option>
-                    <option value="25 - 30 triệu">25 - 30 triệu</option>
-                    <option value="30 - 35 triệu">30 - 35 triệu</option>
-                    <option value="35 - 40 triệu">35 - 40 triệu</option>
-                    <option value="Trên 50 triệu">Trên 50 triệu</option>
-                </select>
-                <button type="submit" class="btn mochi-btn mochi-search-button"><i class="fas fa-search me-2"></i>Tìm kiếm</button>
-            </div>
-        </form>
+        <partial name="_JobSearch" />
     </div>
 </section>
-<!-- Search End -->
-<!-- Jobs Start -->
-<div class="container-fluid py-5">
-    <div class="container">
-        @if (ViewBag.DatabaseError != null)
-        {
-            <div class="alert alert-warning text-start" role="alert">
-                @ViewBag.DatabaseError
-            </div>
-        }
-        <h1 class="text-center mb-5 wow fadeInUp" data-wow-delay="0.1s">
-            @(ViewBag.HasSearch == true ? "Kết quả tìm kiếm ngay trên trang chủ" : "Việc làm phù hợp với bạn")
-        </h1>
-        <div class="tab-class text-center wow fadeInUp" data-wow-delay="0.3s">
-            <div class="tab-content">
-                <div id="tab-1" class="tab-pane fade show p-0 active">
-                    <div class="mochi-job-grid text-start">
-                        @foreach (var job in Model)
-                        {
-                            <div class="mochi-job-card job-item">
-                                <div class="mochi-job-top">
-                                    <img class="mochi-job-logo" src="@(string.IsNullOrWhiteSpace(job.applicationUser?.image_url) ? "/img/hih.png" : job.applicationUser.image_url)" alt="@job.applicationUser?.company_name">
-                                    <div class="flex-grow-1">
-                                        <a class="mochi-job-title" href="/Home/Details/@job.Id">
-                                            <h5 class="mb-2">@job.job_name</h5>
-                                        </a>
-                                        <div class="fw-bold mb-2">@job.applicationUser?.company_name</div>
-                                        <div class="mochi-meta">
-                                            <span><i class="fa fa-map-marker-alt text-primary me-1"></i>@(job.job_Location?.province_name ?? "Không rõ")</span>
-                                            <span><i class="far fa-clock text-primary me-1"></i>@job.employmentType</span>
-                                            <span><i class="far fa-money-bill-alt text-primary me-1"></i>@string.Format("{0} - {1} triệu", job.salary_min, job.salary_max)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mt-4">
-                                    <div>
-                                        <span class="mochi-match"><i class="fas fa-bolt"></i>Match nhanh</span>
-                                        <small class="d-block mt-2 text-muted"><i class="far fa-calendar-alt text-primary me-2"></i>Hạn nộp: @string.Format("{0:dd/MM/yyyy}", job.apply_date)</small>
-                                    </div>
-                                    <div class="mochi-card-actions">
-                                        <a class="btn mochi-btn-soft" href="/Home/Details/@job.Id">Xem</a>
-                                        <a class="btn btn-primary" href="/User/Home/Apply_job/@job.Id">Ứng tuyển</a>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                        <!-- Nút phân trang -->
-                        <div class="col-12">
-                            <nav aria-label="Page navigation">
-                                <ul class="pagination justify-content-center">
-                                    @if (Model.TotalPages > 1)
-                                    {
-                                        @if (Model.PageIndex != 1)
-                                        {
-                                            <li class="page-item">
-                                                <a class="page-link" href="@Url.Action("Index", new { pageNumber = 1, job_name = ViewBag.JobName, location = ViewBag.Location, experience = ViewBag.Experience, salary = ViewBag.Salary })">&laquo;</a>
-                                            </li>
-                                        }
-
-                                        @for (int i = 1; i <= Model.TotalPages; i++)
-                                        {
-                                            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
-                                                <a class="page-link" href="@Url.Action("Index", new { pageNumber = i, job_name = ViewBag.JobName, location = ViewBag.Location, experience = ViewBag.Experience, salary = ViewBag.Salary })">@i</a>
-                                            </li>
-                                        }
-
-                                        @if (Model.PageIndex != Model.TotalPages)
-                                        {
-                                            <li class="page-item">
-                                                <a class="page-link" href="@Url.Action("Index", new { pageNumber = Model.TotalPages, job_name = ViewBag.JobName, location = ViewBag.Location, experience = ViewBag.Experience, salary = ViewBag.Salary })">&raquo;</a>
-                                            </li>
-                                        }
-                                    }
-                                </ul>
-                            </nav>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-
-        </div>
-    </div>
+<div class="container">
+    <partial name="_JobResults" model="Model" />
 </div>
-
-<section class="container-fluid py-5">
-    <div class="container">
-        <div class="text-center mb-5">
-            <div class="mochi-badge"><i class="fas fa-magic"></i> AI Career Tools</div>
-            <h1 class="mt-3">Công cụ thông minh cho ứng viên và nhà tuyển dụng</h1>
-            <p class="text-muted">Dán JD và CV để kiểm tra nhanh mức độ phù hợp, ATS, skill gap và câu hỏi phỏng vấn.</p>
-        </div>
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="mochi-tool mochi-card h-100">
-                    <h3>Thông tin đầu vào</h3>
-                    <label class="fw-bold mt-3">Mô tả công việc</label>
-                    <textarea id="smartJobText" rows="7" class="form-control" placeholder="Dán JD, yêu cầu kỹ năng, mô tả công việc..."></textarea>
-                    <label class="fw-bold mt-3">CV ứng viên</label>
-                    <textarea id="smartCvText" rows="7" class="form-control" placeholder="Dán nội dung CV, kỹ năng, kinh nghiệm, dự án..."></textarea>
-                </div>
+<section id="cong-cu" class="container py-5">
+    <h2>Đối chiếu CV với yêu cầu tuyển dụng</h2>
+    <p class="text-muted mb-4">Dán văn bản để tìm từ khóa còn thiếu và luyện phỏng vấn. Kết quả chỉ mang tính tham khảo.</p>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="mochi-tool mochi-card h-100">
+                <h3>Thông tin đầu vào</h3>
+                <label for="smartJobText" class="fw-bold mt-3">Mô tả công việc</label>
+                <textarea id="smartJobText" rows="7" class="form-control" placeholder="Dán JD, yêu cầu kỹ năng, mô tả công việc..."></textarea>
+                <label for="smartCvText" class="fw-bold mt-3">CV ứng viên</label>
+                <textarea id="smartCvText" rows="7" class="form-control" placeholder="Dán nội dung CV, kỹ năng, kinh nghiệm, dự án..."></textarea>
             </div>
-            <div class="col-lg-6">
-                <div class="row g-4">
-                    <div class="col-md-6">
-                        <div class="mochi-tool mochi-card h-100">
-                            <h5><i class="fas fa-bolt text-primary me-2"></i>AI Match Score</h5>
-                            <button id="runMatch" type="button" class="btn mochi-btn btn-sm my-2">Chấm điểm</button>
-                            <div class="mochi-progress mb-3"><span id="matchProgress"></span></div>
-                            <div id="matchResult" class="mochi-result">Kết quả match sẽ hiện ở đây.</div>
-                        </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="mochi-tool mochi-card h-100">
+                        <h5><i class="fas fa-bolt text-primary me-2"></i>Độ khớp từ khóa</h5>
+                        <button id="runMatch" type="button" class="btn mochi-btn btn-sm my-2">Chấm điểm</button>
+                        <div class="mochi-progress mb-3"><span id="matchProgress"></span></div>
+                        <div id="matchResult" class="mochi-result">Điểm từ khóa sẽ hiện ở đây.</div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="mochi-tool mochi-card h-100">
-                            <h5><i class="fas fa-file-alt text-primary me-2"></i>ATS Checker</h5>
-                            <button id="runAts" type="button" class="btn mochi-btn btn-sm my-2">Kiểm tra CV</button>
-                            <div id="atsResult" class="mochi-result">Gợi ý tối ưu ATS sẽ hiện ở đây.</div>
-                        </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mochi-tool mochi-card h-100">
+                        <h5><i class="fas fa-file-alt text-primary me-2"></i>Kiểm tra CV</h5>
+                        <button id="runAts" type="button" class="btn mochi-btn btn-sm my-2">Kiểm tra CV</button>
+                        <div id="atsResult" class="mochi-result">Gợi ý tối ưu ATS sẽ hiện ở đây.</div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="mochi-tool mochi-card h-100">
-                            <h5><i class="fas fa-comments text-primary me-2"></i>Interview Prep</h5>
-                            <button id="runInterview" type="button" class="btn mochi-btn btn-sm my-2">Tạo câu hỏi</button>
-                            <div id="interviewResult" class="mochi-result">Câu hỏi phỏng vấn sẽ hiện ở đây.</div>
-                        </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mochi-tool mochi-card h-100">
+                        <h5><i class="fas fa-comments text-primary me-2"></i>Luyện phỏng vấn</h5>
+                        <button id="runInterview" type="button" class="btn mochi-btn btn-sm my-2">Tạo câu hỏi</button>
+                        <div id="interviewResult" class="mochi-result">Câu hỏi phỏng vấn sẽ hiện ở đây.</div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="mochi-tool mochi-card h-100">
-                            <h5><i class="fas fa-lightbulb text-primary me-2"></i>Explainable AI</h5>
-                            <button id="runExplain" type="button" class="btn mochi-btn btn-sm my-2">Giải thích</button>
-                            <div id="explainResult" class="mochi-result">Lý do đề xuất/loại trừ sẽ hiện ở đây.</div>
-                        </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mochi-tool mochi-card h-100">
+                        <h5><i class="fas fa-lightbulb text-primary me-2"></i>Giải thích điểm</h5>
+                        <button id="runExplain" type="button" class="btn mochi-btn btn-sm my-2">Giải thích</button>
+                        <div id="explainResult" class="mochi-result">Giải thích kết quả sẽ hiện ở đây.</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
-
-<!-- About Start -->
-<div class="container-fluid py-5">
-    <div class="container">
-        <div class="row g-5 align-items-center">
-            <div class="col-lg-6 wow fadeIn" data-wow-delay="0.1s">
-                <div class="row g-0 about-bg rounded overflow-hidden">
-                    <div class="col-6 text-start">
-                        <img class="img-fluid w-100" src="~/img/about-1.jpg">
-                    </div>
-                    <div class="col-6 text-start">
-                        <img class="img-fluid" src="~/img/about-2.jpg" style="width: 85%; margin-top: 15%;">
-                    </div>
-                    <div class="col-6 text-end">
-                        <img class="img-fluid" src="~/img/about-3.jpg" style="width: 85%;">
-                    </div>
-                    <div class="col-6 text-end">
-                        <img class="img-fluid w-100" src="~/img/about-4.jpg">
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6 wow fadeIn" data-wow-delay="0.5s">
-                <h1 class="mb-4">Tìm kiếm công việc dễ dàng tại KingJob</h1>
-                <p>Sử dụng MasterJob hoàn toàn miễn phí cho người tìm việc. Bạn không cần trả phí để truy cập vào các công việc và thông tin liên quan. Điều này giúp bạn tiết kiệm tiền bạc trong quá trình tìm kiếm việc làm.</p>
-                <p><i class="fa fa-check text-primary me-3"></i>Miễn phí</p>
-                <p><i class="fa fa-check text-primary me-3"></i>Nhanh chóng</p>
-                <p><i class="fa fa-check text-primary me-3"></i>Hiệu quả</p>
-                <a class="btn btn-primary py-3 px-5 mt-3" href="">Đọc thêm</a>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- About End -->
-<!-- Testimonial Start -->
-<div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
-    <div class="container">
-        <h1 class="text-center mb-5">Phản hồi từ người dùng</h1>
-        <div class="owl-carousel testimonial-carousel">
-            <div class="testimonial-item bg-light rounded p-4">
-                <i class="fa fa-quote-left fa-2x text-primary mb-3"></i>
-                <p>Website tìm việc này rất tiện lợi và dễ sử dụng. Tôi đã tìm thấy nhiều cơ hội việc làm phù hợp với kỹ năng của mình.</p>
-                <div class="d-flex align-items-center">
-                    <img class="img-fluid flex-shrink-0 rounded" src="~/img/testimonial-1.jpg" style="width: 50px; height: 50px;">
-                    <div class="ps-3">
-                        <h5 class="mb-1">Mr.Hiếu</h5>
-                        <small>Profession</small>
-                    </div>
-                </div>
-            </div>
-            <div class="testimonial-item bg-light rounded p-4">
-                <i class="fa fa-quote-left fa-2x text-primary mb-3"></i>
-                <p>Giao diện trực quan và thông tin việc làm chi tiết giúp tôi tiết kiệm thời gian trong việc tìm kiếm công việc phù hợp.</p>
-                <div class="d-flex align-items-center">
-                    <img class="img-fluid flex-shrink-0 rounded" src="~/img/testimonial-2.jpg" style="width: 50px; height: 50px;">
-                    <div class="ps-3">
-                        <h5 class="mb-1">Ms.Nhanh</h5>
-                        <small>Profession</small>
-                    </div>
-                </div>
-            </div>
-            <div class="testimonial-item bg-light rounded p-4">
-                <i class="fa fa-quote-left fa-2x text-primary mb-3"></i>
-                <p>Tôi đã giới thiệu trang web này cho nhiều người khác vì tôi thực sự tin tưởng vào chất lượng và hiệu quả của nó trong việc tìm kiếm việc làm.</p>
-                <div class="d-flex align-items-center">
-                    <img class="img-fluid flex-shrink-0 rounded" src="~/img/testimonial-3.jpg" style="width: 50px; height: 50px;">
-                    <div class="ps-3">
-                        <h5 class="mb-1">Mr.Trung</h5>
-                        <small>Profession</small>
-                    </div>
-                </div>
-            </div>
-            <div class="testimonial-item bg-light rounded p-4">
-                <i class="fa fa-quote-left fa-2x text-primary mb-3"></i>
-                <p>Tôi đã nhận được nhiều phản hồi tích cực từ nhà tuyển dụng sau khi nộp đơn qua trang web này. Đó là một công cụ hữu ích để tìm kiếm việc làm.</p>
-                <div class="d-flex align-items-center">
-                    <img class="img-fluid flex-shrink-0 rounded" src="~/img/testimonial-4.jpg" style="width: 50px; height: 50px;">
-                    <div class="ps-3">
-                        <h5 class="mb-1">Ms.Trang</h5>
-                        <small>Profession</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Testimonial End -->

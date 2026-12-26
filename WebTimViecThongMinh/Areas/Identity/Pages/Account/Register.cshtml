@@ -1,35 +1,27 @@
-﻿@page
+@page
 @model RegisterModel
 @{
-    ViewData["Title"] = "";
+    ViewData["Title"] = "Tạo tài khoản";
 }
-<h1>@ViewData["Title"]</h1>
-<div class="row justify-content-center">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">   
+<section class="account-page">
+    <div class="mochi-card account-card">
+        <h1>Tạo tài khoản</h1>
+        <p class="text-muted mb-4">Chọn vai trò của bạn trên KingJob.</p>
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
             <div class="form-group">
-                <input id="Input_Role" name="Input.Role" type="hidden"></input>
-                <label asp-for="Input.Role" asp-items="@Model.Input.RoleList" class="control-label" style="font-weight: bold;"></label>
-                <ul class="nav nav-tabs">
-                    <li asp-for="Input.Role" class="nav-item">
-                        <a class="nav-link active" id="userTab" data-toggle="tab" href="#user" onclick="onRoleTabChange('User')">User</a>
-                    </li>
-                    <li asp-for="Input.Role" class="nav-item">
-                        <a class="nav-link" id="companyTab" data-toggle="tab" href="#company" onclick="onRoleTabChange('Company')">Company</a>
-                    </li>
-@*                      <li asp-for="Input.Role" class="nav-item">
-                        <a class="nav-link" id="adminTab" data-toggle="tab" href="#Admin" onclick="onRoleTabChange('Admin')">Admin</a>
-                    </li> *@
-                </ul>
+                <div class="btn-group w-100 mb-3" role="group" aria-label="Loại tài khoản">
+                    <input asp-for="Input.Role" type="radio" class="btn-check" id="userTab" value="User" />
+                    <label for="userTab" class="btn btn-outline-primary">Ứng viên</label>
+                    <input asp-for="Input.Role" type="radio" class="btn-check" id="companyTab" value="Company" />
+                    <label for="companyTab" class="btn btn-outline-primary">Nhà tuyển dụng</label>
+                </div>
                 <span asp-validation-for="Input.Role" class="text-danger"></span>
             </div>
-            <h1>Tạo tài khoản mới</h1>
-            <!-- Các trường nhập dữ liệu cho Tài khoản mới -->
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="form-floating mb-3">
                 <input asp-for="Input.FullName" class="form-control" autocomplete="username" aria-required="true" placeholder="YourNameOrYourCompanyName" />
-                <label asp-for="Input.FullName">FullName</label>
+                <label asp-for="Input.FullName">Họ tên hoặc tên công ty</label>
                 <span asp-validation-for="Input.FullName" class="text-danger"></span>
             </div>
 
@@ -40,21 +32,18 @@
             </div>
             <div class="form-floating mb-3">
                 <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
+                <label asp-for="Input.Password">Mật khẩu</label>
                 <span asp-validation-for="Input.Password" class="text-danger"></span>
             </div>
             <div class="form-floating mb-3">
                 <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                <label asp-for="Input.ConfirmPassword">Nhập lại mật khẩu</label>
                 <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
             </div>
             <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Đăng ký</button>
         </form>
+        <p class="mt-4 mb-0 text-center">Đã có tài khoản?
+            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Đăng nhập</a>
+        </p>
     </div>
-</div>
-
-<script>
-    function onRoleTabChange(role) {
-        document.getElementById("Input_Role").value = role;
-    }
-</script>
+</section>

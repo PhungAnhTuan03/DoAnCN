@@ -49,6 +49,7 @@ namespace WebTimViecThongMinh.Areas.User.Controllers
                     SalaryMax = savedJob.PostJob.salary_max,
                     EmployerType = savedJob.PostJob.employmentType,
                     ApplyDate = savedJob.PostJob.apply_date,
+                    Active = savedJob.PostJob.is_active == 1 && savedJob.PostJob.applicationUserId != null,
                     imageUrl = savedJob.PostJob.applicationUser.image_url
                 })
                 .ToListAsync();

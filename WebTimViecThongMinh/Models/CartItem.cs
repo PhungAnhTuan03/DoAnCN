@@ -14,6 +14,8 @@ namespace WebTimViecThongMinh.Models
         public int? SalaryMax { get; set; }
         public string? EmployerType { get; set; }
         public DateTime? ApplyDate { get; set; }
+        public bool Active { get; set; }
+        public JobAvailability Availability => new(PostJobId, ApplyDate, Active);
         public string? imageUrl { get; set; }
 
     }

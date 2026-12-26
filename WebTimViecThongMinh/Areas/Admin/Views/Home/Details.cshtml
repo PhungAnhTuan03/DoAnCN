@@ -8,11 +8,15 @@
     <div>
         <div class="mochi-badge"><i class="fas fa-briefcase"></i> Tin tuyển dụng</div>
         <h1>@Model.job_name</h1>
+        <partial name="_JobStatus" model="Model.Availability" />
         <p class="text-muted mb-0">Xem nhanh nội dung và thông tin kiểm duyệt của bài đăng.</p>
     </div>
     <div class="mochi-card-actions">
         <a class="btn mochi-btn-soft" href="/Admin/Home/ViewPost"><i class="fas fa-arrow-left me-2"></i>Trở về</a>
-        <a class="btn btn-danger" href="#" onclick="confirmDelete(@Model.Id)"><i class="fas fa-trash me-2"></i>Xóa tin</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="m-0"
+              onsubmit="return confirm('Xóa tin này và các hồ sơ ứng tuyển liên quan?')">
+            <button type="submit" class="btn btn-danger btn-sm">Xóa tin</button>
+        </form>
     </div>
 </div>
 
@@ -55,13 +59,3 @@
         <a class="btn btn-primary w-100 mt-4" href="/Home/Details/@Model.Id">Xem ngoài trang ứng viên</a>
     </aside>
 </div>
-
-@section Scripts {
-    <script>
-        function confirmDelete(id) {
-            if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
-                window.location.href = "/Admin/Home/Delete/" + id;
-            }
-        }
-    </script>
-}

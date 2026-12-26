@@ -17,18 +17,16 @@
             {
                 <article class="mochi-company-card mochi-card">
                     <div class="mochi-job-top">
-                        <img class="mochi-company-logo" src="@(string.IsNullOrWhiteSpace(user.image_url) ? "/img/hih.png" : user.image_url)" alt="@user.company_name">
+                        <partial name="_CompanyLogo" model="(user.company_name, user.image_url)" />
                         <div class="flex-grow-1">
                             <h5 class="mb-2">@user.company_name</h5>
                             <div class="mochi-meta">
-                                <span><i class="fa fa-user text-primary me-1"></i>@user.fullname</span>
-                                <span><i class="fa fa-briefcase text-primary me-1"></i>@user.category</span>
+                                <span><i class="fa fa-briefcase text-primary me-1"></i>@(user.category ?? "Nhà tuyển dụng")</span>
                             </div>
                         </div>
                     </div>
                     <div class="mochi-info-list mt-3">
-                        <div class="mochi-info-row"><i class="fa fa-phone text-primary"></i><span>@(user.mobile_no ?? user.contact_no ?? "Chưa cập nhật")</span></div>
-                        <div class="mochi-info-row"><i class="fa fa-map-marker-alt text-primary"></i><span>@(user.address ?? "Chưa cập nhật địa chỉ")</span></div>
+                        <div class="mochi-info-row"><i class="fa fa-map-marker-alt text-primary"></i><span>@(user.address ?? user.city ?? "Chưa cập nhật địa chỉ")</span></div>
                     </div>
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
                         <small class="text-muted"><i class="far fa-calendar-alt text-primary me-2"></i>@string.Format("{0:dd/MM/yyyy}", user.create_at)</small>

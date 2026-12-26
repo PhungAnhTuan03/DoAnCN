@@ -1,50 +1,38 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
 using WebTimViecThongMinh.Repositories;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using Azure;
-using System.ComponentModel.Design;
 
 namespace WebTimViecThongMinh.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILocationRepository _locationRepository;
-        private readonly IExperienceRepository _experience;
-        private readonly IMajorRepository _major;
         private readonly ApplicationDbContext _context;
         private readonly IPostJobRepository _post_job;
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IApplyJobRepository _apply_job;
         private readonly IUserRepository _user;
-        public HomeController(ApplicationDbContext context,
-           ILocationRepository locationRepository,
-           IExperienceRepository experience,
-           IMajorRepository major,
-           IPostJobRepository post_job,
-           IUserRepository user,
-           UserManager<ApplicationUser> userManager,
-           IApplyJobRepository apply_job)
+
+        public HomeController(ApplicationDbContext context, IPostJobRepository postJob, IUserRepository user)
         {
             _context = context;
-            _locationRepository = locationRepository;
-            _experience = experience;
-            _major = major;
-            _post_job = post_job;
-            _userManager = userManager;
-            _apply_job = apply_job;
+            _post_job = postJob;
             _user = user;
+        }
 
-        }   
+        public Task<IActionResult> Index(string job_name, string location, string experience, string salary, int pageNumber = 1)
+            => JobList(job_name, location, experience, salary, pageNumber);
 
-        public async Task<IActionResult> Index(string job_name, string location, string experience, string salary, int pageNumber = 1)
+        [HttpGet]
+        public Task<IActionResult> SearchJobs(string job_name, string location, string experience, string salary, int pageNumber = 1)
+            => JobList(job_name, location, experience, salary, pageNumber, nameof(ListJob));
+
+        public Task<IActionResult> ListJob(string job_name, string location, string experience, string salary, int pageNumber = 1)
+            => JobList(job_name, location, experience, salary, pageNumber);
+
+        private async Task<IActionResult> JobList(string job_name, string location, string experience, string salary, int pageNumber, string? viewName = null)
         {
-            int pageSize = 10;
+            const int pageSize = 10;
 
             // Truy vấn dữ liệu PostJob từ cơ sở dữ liệu
             IQueryable<PostJob> query = _context.post_Jobs
@@ -52,7 +40,7 @@ namespace WebTimViecThongMinh.Controllers
                 .Include(b => b.job_Location)
                 .Include(b => b.experience)
                 .Include(b => b.applicationUser)
-                .OrderByDescending(b => b.create_at);
+                .OrderByDescending(b => b.create_at).ThenByDescending(b => b.Id);
 
             query = ApplyJobFilters(query, job_name, location, experience, salary);
             ViewBag.JobName = job_name;
@@ -68,12 +56,14 @@ namespace WebTimViecThongMinh.Controllers
             {
                 // Tạo danh sách phân trang cho các công việc đã đăng
                 var paginatedPostJobs = await PaginatedList<PostJob>.CreateAsync(query, pageNumber, pageSize);
-                return View(paginatedPostJobs);
+                ViewBag.Count = paginatedPostJobs.TotalCount;
+                return View(viewName, paginatedPostJobs);
             }
             catch (Exception ex) when (IsDatabaseUnavailable(ex))
             {
+                ViewBag.Count = 0;
                 ViewBag.DatabaseError = GetDatabaseUnavailableMessage();
-                return View(PaginatedList<PostJob>.Empty(pageNumber, pageSize));
+                return View(viewName, PaginatedList<PostJob>.Empty(pageNumber, pageSize));
             }
         }
 
@@ -85,194 +75,33 @@ namespace WebTimViecThongMinh.Controllers
         {
             return View();
         }
+
+        public IActionResult ViewPost() => RedirectToAction(nameof(ListJob));
+
         [HttpGet]
-        public async Task<IActionResult> SearchJobs(string job_name, string location, string experience, string salary, int pageNumber = 1)
+        public async Task<IActionResult> Compare([FromQuery] int[] ids)
         {
-            try
-            {
-                var jobs = _context.post_Jobs.AsNoTracking().AsQueryable();
+            if (!ModelState.IsValid || ids.Length is < 2 or > 3 || ids.Any(i => i <= 0)
+                || ids.Distinct().Count() != ids.Length)
+                return BadRequest("Chọn 2 hoặc 3 tin khác nhau để so sánh.");
 
-                if (!string.IsNullOrEmpty(job_name))
-                {
-                    jobs = jobs.Where(p => p.job_name.Contains(job_name));
-                }
-
-                if (!string.IsNullOrEmpty(salary))
-                {
-                    switch (salary)
-                    {
-                        case "Dưới 10 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 10); // Thí dụ: Dưới 10 triệu
-                            break;
-                        case "Dưới 15 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 16); // Thí dụ: Dưới 16 triệu
-                            break;
-                        case "Dưới 20 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 21);
-                            break;
-                        case "Dưới 25 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 26);
-                            break;
-                        case "Dưới 30 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 31);
-                            break;
-                        case "Dưới 35 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 36);
-                            break;
-                        case "Dưới 40 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 41);
-                            break;
-                        case "Trên 50 triệu":
-                            jobs = jobs.Where(p => p.salary_max > 50);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(location))
-                {
-                    jobs = jobs.Where(p => p.job_Location.province_name.Contains(location));
-                }
-
-                if (!string.IsNullOrEmpty(experience))
-                {
-                    jobs = jobs.Where(p => p.experience.experience_name.Contains(experience));
-                }
-
-                int pageSize = 10;
-
-                var paginatedJobs = await PaginatedList<PostJob>.CreateAsync(jobs
-                    .Include(b => b.job_Location)
-                    .Include(b => b.experience)
-                    .Include(b => b.applicationUser)
-                    .OrderByDescending(b => b.create_at), pageNumber, pageSize);
-
-                ViewBag.Count = paginatedJobs.Count;
-                ViewBag.JobName = job_name;
-                ViewBag.Location = location;
-                return View(paginatedJobs);
-            }
-            catch (Exception ex) when (IsDatabaseUnavailable(ex))
-            {
-                ViewBag.Count = 0;
-                ViewBag.JobName = job_name;
-                ViewBag.Location = location;
-                ViewBag.DatabaseError = GetDatabaseUnavailableMessage();
-                return View(PaginatedList<PostJob>.Empty(pageNumber, 10));
-            }
+            var jobs = await _context.post_Jobs.AsNoTracking()
+                .Include(j => j.applicationUser).Include(j => j.job_Location).Include(j => j.experience)
+                .Where(j => ids.Contains(j.Id) && j.is_active == 1).ToListAsync();
+            return View(jobs.OrderBy(j => Array.IndexOf(ids, j.Id)).ToList());
         }
-
-
-
-
-        public async Task<IActionResult> ViewPost()
-        {
-            var post_jobs = _post_job.GetAllAsync();
-            return View(await post_jobs);
-        }
-
-
 
         public async Task<IActionResult> Details(int id)
         {
-            var imagesUrls = await _context.post_Jobs_images
-                .AsNoTracking()
-                .Where(p => p.post_JobId == id)
-                .Select(p => p.post_image_url)
-                .ToListAsync();
-            ViewBag.imagesUrls = imagesUrls;
-            if (imagesUrls != null && imagesUrls.Any())
-            {
-                ViewBag.imagesUrls = imagesUrls;
-            }
-            else
-            {
-                ViewBag.imagesUrls = new List<string>(); // Gán một danh sách trống nếu không có ảnh nào
-            }
-
             var post_job = await _post_job.GetByIdAsync(id);
             if (post_job == null)
             {
                 return NotFound();
             }
 
+            ViewBag.listRelatedJobs = await _post_job.GetRelatedAsync(post_job);
+            ViewBag.imagesUrls = post_job.post_Job_Images?.Select(p => p.post_image_url).ToList() ?? [];
             return View(post_job);
-        }
-
-        public async Task<IActionResult> ListJob(string job_name, string location, string experience, string salary, int pageNumber = 1)
-        {
-            try
-            {
-                var jobs = _context.post_Jobs.AsNoTracking().AsQueryable();
-
-                if (!string.IsNullOrEmpty(job_name))
-                {
-                    jobs = jobs.Where(p => p.job_name.Contains(job_name));
-                }
-
-                if (!string.IsNullOrEmpty(salary))
-                {
-                    switch (salary)
-                    {
-                        case "Dưới 10 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 10); // Thí dụ: Dưới 10 triệu
-                            break;
-                        case "Dưới 15 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 16); // Thí dụ: Dưới 16 triệu
-                            break;
-                        case "Dưới 20 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 21);
-                            break;
-                        case "Dưới 25 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 26);
-                            break;
-                        case "Dưới 30 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 31);
-                            break;
-                        case "Dưới 35 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 36);
-                            break;
-                        case "Dưới 40 triệu":
-                            jobs = jobs.Where(p => p.salary_min < 41);
-                            break;
-                        case "Trên 50 triệu":
-                            jobs = jobs.Where(p => p.salary_max > 50);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(location))
-                {
-                    jobs = jobs.Where(p => p.job_Location.province_name.Contains(location));
-                }
-
-                if (!string.IsNullOrEmpty(experience))
-                {
-                    jobs = jobs.Where(p => p.experience.experience_name.Contains(experience));
-                }
-
-                int pageSize = 10;
-
-                var paginatedJobs = await PaginatedList<PostJob>.CreateAsync(jobs
-                    .Include(b => b.job_Location)
-                    .Include(b => b.experience)
-                    .Include(b => b.applicationUser)
-                    .OrderByDescending(b => b.create_at), pageNumber, pageSize);
-
-                ViewBag.JobName = job_name;
-                ViewBag.Location = location;
-                ViewBag.Experience = experience;
-                ViewBag.Salary = salary;
-                return View(paginatedJobs);
-            }
-            catch (Exception ex) when (IsDatabaseUnavailable(ex))
-            {
-                ViewBag.DatabaseError = GetDatabaseUnavailableMessage();
-                return View(PaginatedList<PostJob>.Empty(pageNumber, 10));
-            }
         }
 
         public async Task<IActionResult> ListCompany()
@@ -281,15 +110,12 @@ namespace WebTimViecThongMinh.Controllers
             return View(listUser);
         }
 
-        private bool post_jobExists(int id)
-        {
-            return _context.post_Jobs.Any(e => e.Id == id);
-        }
-
         public async Task<IActionResult> DetailsCompany(string id)
         {
+            if (string.IsNullOrWhiteSpace(id)) return NotFound();
             var find_user = await _user.GetByIdAsync(id);
-            if (find_user != null)
+            if (find_user != null && await _context.UserRoles.AnyAsync(ur => ur.UserId == id &&
+                _context.Roles.Any(r => r.Id == ur.RoleId && r.Name == SD.Role_Company)))
             {
                 ViewBag.CompanyJobs = await _context.post_Jobs
                     .AsNoTracking()
@@ -297,7 +123,7 @@ namespace WebTimViecThongMinh.Controllers
                     .Include(p => p.experience)
                     .Include(p => p.applicationUser)
                     .Where(p => p.applicationUserId == id)
-                    .OrderByDescending(p => p.create_at)
+                    .OrderByDescending(p => p.create_at).ThenByDescending(p => p.Id)
                     .ToListAsync();
                 return View(find_user);
             }
@@ -309,27 +135,34 @@ namespace WebTimViecThongMinh.Controllers
 
 
 
-        public IActionResult CompanyDetails(int id)
+        public async Task<IActionResult> CompanyDetails(int id)
         {
-            var jobPosts = _context.post_Jobs.Where(j => j.Id == id);
-            return View(jobPosts);
+            var companyId = await _context.post_Jobs.Where(job => job.Id == id)
+                .Select(job => job.applicationUserId).FirstOrDefaultAsync();
+            return companyId == null ? NotFound() : RedirectToAction(nameof(DetailsCompany), new { id = companyId });
         }
 
         private static IQueryable<PostJob> ApplyJobFilters(IQueryable<PostJob> jobs, string job_name, string location, string experience, string salary)
         {
             if (!string.IsNullOrWhiteSpace(job_name))
             {
-                jobs = jobs.Where(p => p.job_name.Contains(job_name));
+                var keyword = job_name.Trim();
+                var findInternships = keyword.Equals("Intern", StringComparison.OrdinalIgnoreCase)
+                    || keyword.Equals("Thực tập", StringComparison.OrdinalIgnoreCase)
+                    || keyword.Equals("Thực tập sinh", StringComparison.OrdinalIgnoreCase);
+                jobs = jobs.Where(p => (p.job_name != null && p.job_name.Contains(keyword))
+                    || (p.required_skill != null && p.required_skill.Contains(keyword))
+                    || (findInternships && p.employmentType == "Intern"));
             }
 
             if (!string.IsNullOrWhiteSpace(location))
             {
-                jobs = jobs.Where(p => p.job_Location != null && p.job_Location.province_name.Contains(location));
+                jobs = jobs.Where(p => p.job_Location != null && p.job_Location.province_name != null && p.job_Location.province_name.Contains(location));
             }
 
             if (!string.IsNullOrWhiteSpace(experience))
             {
-                jobs = jobs.Where(p => p.experience != null && p.experience.experience_name.Contains(experience));
+                jobs = jobs.Where(p => p.experience != null && p.experience.experience_name == experience);
             }
 
             if (!string.IsNullOrWhiteSpace(salary))
@@ -337,12 +170,18 @@ namespace WebTimViecThongMinh.Controllers
                 jobs = salary switch
                 {
                     "Dưới 10 triệu" => jobs.Where(p => p.salary_min < 10),
-                    "Dưới 15 triệu" or "10 - 15 triệu" => jobs.Where(p => p.salary_min < 16),
-                    "Dưới 20 triệu" or "15 - 20 triệu" => jobs.Where(p => p.salary_min < 21),
-                    "Dưới 25 triệu" or "20 - 25 triệu" => jobs.Where(p => p.salary_min < 26),
-                    "Dưới 30 triệu" or "25 - 30 triệu" => jobs.Where(p => p.salary_min < 31),
-                    "Dưới 35 triệu" or "30 - 35 triệu" => jobs.Where(p => p.salary_min < 36),
-                    "Dưới 40 triệu" or "35 - 40 triệu" => jobs.Where(p => p.salary_min < 41),
+                    "Dưới 15 triệu" => jobs.Where(p => p.salary_min < 15),
+                    "10 - 15 triệu" => jobs.Where(p => p.salary_min <= 15 && p.salary_max >= 10),
+                    "Dưới 20 triệu" => jobs.Where(p => p.salary_min < 20),
+                    "15 - 20 triệu" => jobs.Where(p => p.salary_min <= 20 && p.salary_max >= 15),
+                    "Dưới 25 triệu" => jobs.Where(p => p.salary_min < 25),
+                    "20 - 25 triệu" => jobs.Where(p => p.salary_min <= 25 && p.salary_max >= 20),
+                    "Dưới 30 triệu" => jobs.Where(p => p.salary_min < 30),
+                    "25 - 30 triệu" => jobs.Where(p => p.salary_min <= 30 && p.salary_max >= 25),
+                    "Dưới 35 triệu" => jobs.Where(p => p.salary_min < 35),
+                    "30 - 35 triệu" => jobs.Where(p => p.salary_min <= 35 && p.salary_max >= 30),
+                    "Dưới 40 triệu" => jobs.Where(p => p.salary_min < 40),
+                    "35 - 40 triệu" => jobs.Where(p => p.salary_min <= 40 && p.salary_max >= 35),
                     "Trên 50 triệu" => jobs.Where(p => p.salary_max > 50),
                     _ => jobs
                 };

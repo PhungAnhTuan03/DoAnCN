@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
 using WebTimViecThongMinh.Repositories;
+using WebTimViecThongMinh.Services.Vnpay;
 
 namespace WebTimViecThongMinh.Areas.Company.Controllers
 {
@@ -27,6 +28,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
         private readonly IPostJobRepository _post_job;
         private readonly IApplyJobRepository _apply_job;
         private readonly IVnPayRepository _vpnPayRepository;
+        private readonly PaymentUi _paymentUi;
 
         public HomeController(ApplicationDbContext context,
             ILocationRepository locationRepository,
@@ -34,6 +36,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             IMajorRepository major,
             IPostJobRepository post_job,
             IVnPayRepository vpnPayRepository,
+            PaymentUi paymentUi,
             UserManager<ApplicationUser> userManager,
             IApplyJobRepository apply_job)
         {
@@ -45,6 +48,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             _userManager = userManager;
             _apply_job = apply_job;
             _vpnPayRepository = vpnPayRepository;
+            _paymentUi = paymentUi;
         }
 
         private bool IsImageFile(IFormFile file)
@@ -108,14 +112,12 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             {
                 return NotFound("Chưa đăng nhập");
             }
-            //Tổng tiền nạp 
-            ViewBag.TotalPayment = await _vpnPayRepository.TotalMoneyByCompanyId(find_company.Id);
+            if (_paymentUi.Enabled)
+                ViewBag.TotalPayment = await _vpnPayRepository.TotalMoneyByCompanyId(find_company.Id);
             //Tổng ứng viên nôp cv
             ViewBag.CountAllJobSeekerByIdCompany = await _apply_job.CountAllJobSeekerByIdCompany(find_company.Id);
             //Tổng ứng viên nộp cv chưa được duyệt
             ViewBag.CountAllunapprovedByIdCompany = await _apply_job.CountAllunapprovedByIdCompany(find_company.Id);
-            //Số lượt đăng bài còn lại
-            ViewBag.CountPost = find_company.PostCount;
             //Tổng số lượng bài đã đăng
             ViewBag.CountPosted = await _post_job.CountAllPostByIdCompany(find_company.Id);
             return View(find_company);
@@ -167,37 +169,18 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
 
         public async Task<IActionResult> DetailsApplyJob(int id)
         {
-            var find_user = await _userManager.GetUserAsync(User);
             var applyJob = await _apply_job.GetByIdAsync(id);
-            //Check nếu không phải là nhà tuyển dụng của ứng viên đó thì không xem được
-            if (find_user.Id != applyJob.application_userId)
-            {
-                return Forbid();
-            }
+            if (applyJob == null || applyJob.application_userId != _userManager.GetUserId(User))
+                return NotFound();
             return View(applyJob);
         }
 
-        // GET: Company/Home/Details/5
         public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-            {
+            var job = await _post_job.GetByIdAsync(id);
+            if (job == null || job.applicationUserId != _userManager.GetUserId(User))
                 return NotFound();
-            }
-            var find_user = await _userManager.GetUserAsync(User);
-
-
-            var post_job = await _post_job.GetByIdAsync(id);
-            if (find_user.Id != post_job.applicationUserId)
-            {
-                return Forbid();
-            }
-            if (post_job == null)
-            {
-                return NotFound();
-            }
-
-            return View(post_job);
+            return View(job);
         }
 
         // GET: Company/Home/Create
@@ -210,26 +193,43 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
                 return NotFound("Chưa đăng nhập");
             }
 
-            if (find_company.PostCount <= 0)
+            if (_paymentUi.Enabled && find_company.PostCount <= 0)
             {
                 ViewBag.NoPostQuota = true;
-                ViewBag.PostCount = find_company.PostCount;
                 return View(new PostJob());
             }
-            ViewBag.NoPostQuota = false;
-            ViewBag.PostCount = find_company.PostCount;
-            var locations = await _locationRepository.GetAllAsync();
-            var experiences = await _experience.GetAllAsync();
-            var majors = await _major.GetAllAsync();
-            ViewBag.Locations = new SelectList(locations, "Id", "province_name");
-            ViewBag.Experiences = new SelectList(experiences, "Id", "experience_name");
-            ViewBag.Majors = new SelectList(majors, "Id", "major_name");
+            await LoadJobOptionsAsync();
             return View();
+        }
+
+        private async Task LoadJobOptionsAsync()
+        {
+            ViewBag.Locations = new SelectList(await _locationRepository.GetAllAsync(), "Id", "province_name");
+            ViewBag.Experiences = new SelectList(await _experience.GetAllAsync(), "Id", "experience_name");
+            ViewBag.Majors = new SelectList(await _major.GetAllAsync(), "Id", "major_name");
+        }
+
+        private async Task<bool> ValidateJobAsync(PostJob job, List<IFormFile> images)
+        {
+            if (string.IsNullOrWhiteSpace(job.job_name))
+                ModelState.AddModelError(nameof(job.job_name), "Vui lòng nhập tên công việc.");
+            if (job.salary_min < 0 || job.salary_max < 0 || job.salary_min > job.salary_max)
+                ModelState.AddModelError(nameof(job.salary_max), "Khoảng lương không hợp lệ.");
+            if (job.job_LocationId != null && await _context.job_location.FindAsync(job.job_LocationId) == null)
+                ModelState.AddModelError(nameof(job.job_LocationId), "Địa điểm không hợp lệ.");
+            if (job.experienceId != null && await _context.experience.FindAsync(job.experienceId) == null)
+                ModelState.AddModelError(nameof(job.experienceId), "Kinh nghiệm không hợp lệ.");
+            if (job.majorId != null && await _context.majors.FindAsync(job.majorId) == null)
+                ModelState.AddModelError(nameof(job.majorId), "Chuyên ngành không hợp lệ.");
+            if (images.Any(file => !IsImageFile(file) || !IsFileSizeValid(file)))
+                ModelState.AddModelError(string.Empty, "Ảnh phải là JPG, PNG hoặc GIF và không quá 10 MB.");
+            if (!ModelState.IsValid) await LoadJobOptionsAsync();
+            return ModelState.IsValid;
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,job_name,job_description,required_skill,benefit,employmentType,salary_min,salary_max,detail_location,apply_date,job_LocationId,experienceId,majorId")] PostJob post_job, List<IFormFile> post_Job_Images)
+        public async Task<IActionResult> Create([Bind("job_name,job_description,required_skill,benefit,employmentType,salary_min,salary_max,detail_location,apply_date,job_LocationId,experienceId,majorId")] PostJob post_job, List<IFormFile> post_Job_Images)
         {
             var find_company = await _userManager.GetUserAsync(User);
             if (find_company == null)
@@ -237,185 +237,89 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
                 return NotFound("Chưa đăng nhập");
             }
 
-            if (find_company != null)
-            {
-                post_job.applicationUserId = find_company.Id;
-            }
-            if (find_company.PostCount <= 0)
-            {
-                ViewBag.NoPostQuota = true;
-                ViewBag.PostCount = find_company.PostCount;
-                var locations = await _locationRepository.GetAllAsync();
-                var experiences = await _experience.GetAllAsync();
-                var majors = await _major.GetAllAsync();
-                ViewBag.Locations = new SelectList(locations, "Id", "province_name");
-                ViewBag.Experiences = new SelectList(experiences, "Id", "experience_name");
-                ViewBag.Majors = new SelectList(majors, "Id", "major_name");
-                return View("CreatePostJob", post_job);
-            }
-            if (post_Job_Images != null)
-            {
-                // Lưu danh sách ảnh postJob
-                post_job.post_Job_Images = new List<PostJobImage>();
-                foreach (var imageUrl in post_Job_Images)
-                {
-                    var savedImage = await SaveImage(imageUrl);
+            var useQuota = _paymentUi.Enabled;
+            if (useQuota && find_company.PostCount <= 0)
+                return RedirectToAction(nameof(CreatePostJob));
+            if (!await ValidateJobAsync(post_job, post_Job_Images))
+                return View(nameof(CreatePostJob), post_job);
 
-                    // Tạo một đối tượng PostJobImage mới
-                    var postJobImage = new PostJobImage
-                    {
-                        post_image_url = savedImage,
-                        post_JobId = post_job.Id,
-                    };
+            post_job.applicationUserId = find_company.Id;
+            post_job.post_Job_Images = new List<PostJobImage>();
+            foreach (var image in post_Job_Images)
+                post_job.post_Job_Images.Add(new PostJobImage { post_image_url = await SaveImage(image) });
 
-                    // Thêm đối tượng PostJobImage mới vào danh sách post_job.post_Job_Images
-                    post_job.post_Job_Images.Add(postJobImage);
-                }
-            }
-            else
-            {
-                ModelState.AddModelError("ImageUrl", "Vui lòng chọn một tệp hình ảnh hợp lệ và có kích thước nhỏ hơn 5MB.");
-                var locations = await _locationRepository.GetAllAsync();
-                var experiences = await _experience.GetAllAsync();
-                var majors = await _major.GetAllAsync();
-                ViewBag.Locations = new SelectList(locations, "Id", "province_name");
-                ViewBag.Experiences = new SelectList(experiences, "Id", "experience_name");
-                ViewBag.Majors = new SelectList(majors, "Id", "major_name");
-                return View(post_job);
-            }
             post_job.create_at = DateTime.Now;
             post_job.update_at = DateTime.Now;
             post_job.required_skill = post_job.required_skill?.Replace("\r\n", "\n");
             post_job.job_description = post_job.job_description?.Replace("\r\n", "\n");
             post_job.benefit = post_job.benefit?.Replace("\r\n", "\n");
             post_job.is_active = 1;
-            find_company.PostCount = find_company.PostCount - 1;
-            await _userManager.UpdateAsync(find_company);
+            if (!useQuota)
+            {
+                await _post_job.AddAsync(post_job);
+                return RedirectToAction(nameof(ViewPost));
+            }
+
+            // Chỉ trừ lượt khi lưu tin thành công, kể cả khi gửi nhiều yêu cầu cùng lúc.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var updated = await _context.Users
+                .Where(u => u.Id == find_company.Id && u.PostCount > 0)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(u => u.PostCount, u => u.PostCount - 1));
+            if (updated == 0) return RedirectToAction(nameof(CreatePostJob));
             await _post_job.AddAsync(post_job);
+            await transaction.CommitAsync();
             return RedirectToAction(nameof(ViewPost));
-            /*       }
-                   return View(post_job);*/
         }
 
-        // GET: Company/Home/Edit/5
-        public async Task<IActionResult> Edit(int? id, List<IFormFile> image_urls)
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
         {
-            var locations = await _locationRepository.GetAllAsync();
-            var experiences = await _experience.GetAllAsync();
-            var majors = await _major.GetAllAsync();
-            if (id == null)
-            {
-                ViewBag.Locations = new SelectList(locations, "Id", "province_name");
-                ViewBag.Experiences = new SelectList(experiences, "Id", "experience_name");
-                ViewBag.Majors = new SelectList(majors, "Id", "major_name");
+            var job = await _context.post_Jobs.FindAsync(id);
+            if (job == null || job.applicationUserId != _userManager.GetUserId(User))
                 return NotFound();
-            }
-
-            var post_job = await _context.post_Jobs.FindAsync(id);
-            if (post_job == null)
-            {
-                ViewBag.Locations = new SelectList(locations, "Id", "province_name");
-                ViewBag.Experiences = new SelectList(experiences, "Id", "experience_name");
-                ViewBag.Majors = new SelectList(majors, "Id", "major_name");
-                return NotFound();
-            }
-
-            ViewBag.Locations = new SelectList(locations, "Id", "province_name");
-            ViewBag.Experiences = new SelectList(experiences, "Id", "experience_name");
-            ViewBag.Majors = new SelectList(majors, "Id", "major_name");
-            return View(post_job);
+            await LoadJobOptionsAsync();
+            return View(job);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,job_name,job_description,required_skill,benefit,employmentType,salary_min,salary_max,detail_location,apply_date,job_LocationId,experienceId,majorId")] PostJob post_job, List<IFormFile> post_Job_Images)
+        public async Task<IActionResult> Edit(int id, List<IFormFile> post_Job_Images)
         {
-            if (id != post_job.Id)
-            {
+            var job = await _context.post_Jobs.FindAsync(id);
+            if (job == null || job.applicationUserId != _userManager.GetUserId(User))
                 return NotFound();
-            }
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    var find_company = await _userManager.GetUserAsync(User);
-                    if (find_company != null)
-                    {
-                        if (post_Job_Images != null)
-                        {
-                            // Lưu danh sách ảnh postJob
-                            post_job.post_Job_Images = new List<PostJobImage>();
-                            foreach (var imageUrl in post_Job_Images)
-                            {
-                                var savedImage = await SaveImage(imageUrl);
+            await TryUpdateModelAsync(job, string.Empty,
+                j => j.job_name, j => j.job_description, j => j.required_skill, j => j.benefit,
+                j => j.employmentType, j => j.salary_min, j => j.salary_max, j => j.detail_location,
+                j => j.apply_date, j => j.job_LocationId, j => j.experienceId, j => j.majorId);
+            if (!await ValidateJobAsync(job, post_Job_Images)) return View(job);
 
-                                // Tạo một đối tượng PostJobImage mới
-                                var postJobImage = new PostJobImage
-                                {
-                                    post_image_url = savedImage,
-                                    post_JobId = post_job.Id,
-                                };
-
-                                // Thêm đối tượng PostJobImage mới vào danh sách post_job.post_Job_Images
-                                post_job.post_Job_Images.Add(postJobImage);
-                            }
-                        }
-                        //Lưu thông tin cty đăng bài
-                        post_job.applicationUserId = find_company.Id;
-                        post_job.required_skill = post_job.required_skill?.Replace("\r\n", "\n");
-                        post_job.job_description = post_job.job_description?.Replace("\r\n", "\n");
-                        post_job.benefit = post_job.benefit?.Replace("\r\n", "\n");
-                        post_job.create_at = DateTime.Now;
-                        post_job.is_active = 1;
-                        post_job.update_at = DateTime.Now;
-                        await _post_job.UpdateAsync(post_job);
-                    }
-                    else
-                    {
-                        return NotFound();
-                    }
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!post_jobExists(post_job.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(ViewPost));
-            }
-            return View(post_job);
+            foreach (var image in post_Job_Images)
+                _context.post_Jobs_images.Add(new PostJobImage { post_JobId = id, post_image_url = await SaveImage(image) });
+            job.update_at = DateTime.Now;
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(ViewPost));
         }
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateFeedback(int id, [Bind("Feedback")] ApplyJob applyJob)
         {
             var applyjob = await _apply_job.GetByIdAsync(id);
-            if (id != applyjob.Id)
+            if (applyjob == null || applyjob.application_userId != _userManager.GetUserId(User))
             {
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
-            {
+            var feedback = applyJob.Feedback?.Trim();
+            if (string.IsNullOrEmpty(feedback) || feedback.Length > 3000)
+                ModelState.AddModelError(nameof(ApplyJob.Feedback), "Vui lòng nhập phản hồi từ 1 đến 3.000 ký tự.");
+            if (!ModelState.IsValid) return View("DetailsApplyJob", applyjob);
 
-                if (applyJob != null)
-                {
-                    applyjob.Feedback = applyJob.Feedback;
-                    await _apply_job.UpdateAsync(applyjob);
-                }
-                else
-                {
-                    return NotFound();
-                }
-            }
+            applyjob.Feedback = feedback;
+            applyjob.update_at = DateTime.Now;
+            await _apply_job.UpdateAsync(applyjob);
             return RedirectToAction("ViewListApplyJob", "Home", new { area = "Company" });
 
         }
@@ -423,13 +327,8 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
         // GET: Company/Home/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
             var post_job = await _post_job.GetByIdAsync(id);
-            if (post_job == null)
+            if (post_job == null || post_job.applicationUserId != _userManager.GetUserId(User))
             {
                 return NotFound();
             }
@@ -442,32 +341,11 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var post_job = await _post_job.GetByIdAsync(id);
-            if (post_job != null)
-            {
-                await _post_job.DeleteAsync(post_job.Id);
-            }
-            return RedirectToAction(nameof(Index));
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> DeletePostJob(int id)
-        {
-            var post_job = await _post_job.GetByIdAsync(id);
-            if (post_job != null)
-            {
-                await _post_job.DeleteAsync(post_job.Id);
-            }
+            var job = await _context.post_Jobs.FindAsync(id);
+            if (job == null || job.applicationUserId != _userManager.GetUserId(User))
+                return NotFound();
+            await _post_job.DeleteAsync(job.Id);
             return RedirectToAction(nameof(ViewPost));
-        }
-
-        private bool post_jobExists(int id)
-        {
-            return _context.post_Jobs.Any(e => e.Id == id);
-        }
-        private bool ApplyJobExists(int id)
-        {
-            return _context.apply_Jobs.Any(e => e.Id == id);
         }
     }
 }

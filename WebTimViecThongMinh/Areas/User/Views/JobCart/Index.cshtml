@@ -34,7 +34,7 @@
                             <small class="text-muted"><i class="far fa-calendar-alt text-primary me-2"></i>Hạn nộp: @string.Format("{0:dd/MM/yyyy}", job.ApplyDate)</small>
                             <div class="mochi-card-actions">
                                 <a class="btn mochi-btn-soft" href="/Home/Details/@job.PostJobId">Xem</a>
-                                <a class="btn btn-primary" href="/User/Home/Apply_job/@job.PostJobId">Ứng tuyển</a>
+                                <partial name="_ApplyAction" model="job.Availability" />
                                 <a class="btn btn-danger" href="/User/JobCart/RemoveFromJobCart/@job.PostJobId">Bỏ lưu</a>
                             </div>
                         </div>

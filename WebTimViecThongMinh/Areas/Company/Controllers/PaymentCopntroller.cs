@@ -10,6 +10,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
 {
     [Area("Company")]
     [Authorize(Roles = SD.Role_Company)]
+    [ServiceFilter(typeof(PaymentUi))]
     public class PaymentController : Controller
     {
         private readonly IVnPayService _vnPayService;
@@ -22,38 +23,33 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             _vnPayRepository = vnPayRepository;
         }
         [HttpPost]
-        public IActionResult CreatePaymentUrlVnpay(PaymentInformationModel model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreatePaymentUrlVnpay([FromForm] int amount)
         {
-            var url = _vnPayService.CreatePaymentUrl(model, HttpContext);
-            return Redirect(url);
+            if (!ModelState.IsValid || PostingPackages.PostsFor(amount) == 0)
+                return BadRequest("Gói đăng tin không hợp lệ.");
+            var company = await _userManager.GetUserAsync(User);
+            if (company == null || company.is_active != 1) return Forbid();
+            if (!_vnPayService.IsConfigured)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "VNPay chưa được cấu hình. Vui lòng liên hệ quản trị viên.");
+            return Redirect(await _vnPayService.CreatePaymentUrlAsync(company.Id, amount, HttpContext));
         }
+
         [HttpGet]
         public async Task<IActionResult> ListHistoryPayment()
         {
             var find_company = await _userManager.GetUserAsync(User);
-            ViewBag.user = find_company;
-            var listHistoryPay = await _vnPayRepository.GetAllHistoryPayByIdCompany(find_company.Id);
-            if (find_company != null && listHistoryPay != null)
-            {
-                return View(listHistoryPay);
-            }
-            else
-            {
-                return NotFound();
-            }
+            if (find_company == null) return NotFound();
+            ViewBag.User = find_company;
+            return View(await _vnPayRepository.GetAllHistoryPayByIdCompany(find_company.Id));
         }
         [HttpGet]
         public async Task<IActionResult> DetailPayment(int id)
         {
-            var hisToryPay = await _vnPayRepository.GetHistoryById(id);
-            if (hisToryPay != null)
-            {
-                return View(hisToryPay);
-            }
-            else
-            {
-                return NotFound();
-            }
+            var companyId = _userManager.GetUserId(User);
+            if (companyId == null) return Forbid();
+            var receipt = await _vnPayRepository.GetHistoryById(id, companyId);
+            return receipt == null ? NotFound() : View(receipt);
         }
         [HttpGet]
         public async Task<IActionResult> Purchase()
@@ -61,6 +57,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             var find_company = await _userManager.GetUserAsync(User);
             if (find_company != null)
             {
+                ViewBag.PaymentReady = _vnPayService.IsConfigured;
                 return View(find_company);
             }
             else

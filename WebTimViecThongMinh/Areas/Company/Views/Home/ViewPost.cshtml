@@ -15,7 +15,7 @@
 
 <div class="mochi-data-card mochi-card">
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle job-table">
             <thead>
                 <tr>
                     <th>Tên công việc</th>
@@ -30,19 +30,22 @@
                 @foreach (var postjob in Model)
                 {
                     <tr>
-                        <td>
-                            <div class="fw-bold">@postjob.job_name</div>
+                        <td data-label="Tên công việc">
+                            <div class="fw-bold">@postjob.job_name <partial name="_JobStatus" model="postjob.Availability" /></div>
                             <small class="text-muted">Hạn nộp: @string.Format("{0:dd/MM/yyyy}", postjob.apply_date)</small>
                         </td>
-                        <td><span class="mochi-pill"><i class="far fa-clock"></i>@postjob.employmentType</span></td>
-                        <td>@(postjob.job_Location?.province_name ?? "Chưa cập nhật")</td>
-                        <td>@string.Format("{0} - {1} triệu", postjob.salary_min, postjob.salary_max)</td>
-                        <td>@string.Format("{0:dd/MM/yyyy}", postjob.create_at)</td>
-                        <td>
+                        <td data-label="Hình thức"><span class="mochi-pill"><i class="far fa-clock"></i>@postjob.employmentType</span></td>
+                        <td data-label="Địa điểm">@(postjob.job_Location?.province_name ?? "Chưa cập nhật")</td>
+                        <td data-label="Lương">@string.Format("{0} - {1} triệu", postjob.salary_min, postjob.salary_max)</td>
+                        <td data-label="Đăng ngày">@string.Format("{0:dd/MM/yyyy}", postjob.create_at)</td>
+                        <td data-label="Thao tác">
                             <div class="mochi-action-group">
                                 <a class="btn mochi-btn-soft btn-sm" href="/Company/Home/Details/@postjob.Id">Chi tiết</a>
                                 <a class="btn btn-warning btn-sm" href="/Company/Home/Edit/@postjob.Id">Sửa</a>
-                                <a class="btn btn-danger btn-sm" href="#" onclick="confirmDelete(@postjob.Id)">Xóa</a>
+                                <form asp-action="Delete" asp-route-id="@postjob.Id" method="post" class="m-0"
+                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài đăng này không?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                                </form>
                             </div>
                         </td>
                     </tr>
@@ -51,13 +54,3 @@
         </table>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        function confirmDelete(id) {
-            if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
-                window.location.href = "/Company/Home/DeletePostJob/" + id;
-            }
-        }
-    </script>
-}

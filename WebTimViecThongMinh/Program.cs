@@ -10,6 +10,23 @@ using WebTimViecThongMinh.Services.Vnpay;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Local fallback outside the web project for debuggers without access to User Secrets.
+if (builder.Environment.IsDevelopment() &&
+    string.IsNullOrWhiteSpace(builder.Configuration["Vnpay:TmnCode"]) &&
+    string.IsNullOrWhiteSpace(builder.Configuration["Vnpay:HashSecret"]))
+{
+    var path = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "obj", "vnpay.local.json"));
+    if (File.Exists(path))
+    {
+        var local = new ConfigurationBuilder().AddJsonFile(path).Build();
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Vnpay:TmnCode"] = local["Vnpay:TmnCode"],
+            ["Vnpay:HashSecret"] = local["Vnpay:HashSecret"]
+        });
+    }
+}
+
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -31,12 +48,19 @@ builder.Services.AddScoped<IExperienceRepository, EFExperienceRepository>();
 builder.Services.AddScoped<IMajorRepository, EFMajorRepository>();
 builder.Services.AddScoped<IPostJobRepository, EFPostJobRepository>();
 builder.Services.AddScoped<IApplyJobRepository, EFApply_job>();
+builder.Services.AddSingleton<WebTimViecThongMinh.Services.CvStorage>();
 builder.Services.AddScoped<IUniversity, EFUniversityRepository>();
 builder.Services.AddScoped<IEducationRepository, EFEducationRepository>();
 builder.Services.AddScoped<IUserRepository, EFUserRepository>();
 builder.Services.AddScoped<IVnPayRepository, EFVnPayRepository>();
 //Vnpay
 builder.Services.AddScoped<IVnPayService, VnPayService>();
+builder.Services.AddSingleton<PaymentUi>();
+builder.Services.AddHttpClient<SandboxQuery>(client => client.Timeout = TimeSpan.FromSeconds(10))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+
+// Kiểm tra lại dấu bảo mật để phiên cũ hết hiệu lực ngay khi quản trị viên khóa tài khoản.
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
 
 builder.Services.ConfigureApplicationCookie(options => {
     options.LoginPath = $"/Identity/Account/Login";
@@ -59,18 +83,12 @@ builder.Services.Configure<FormOptions>(options =>
 //Cau hình session
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+if (string.IsNullOrWhiteSpace(app.Configuration["Vnpay:HashSecret"]))
+    app.Logger.LogWarning("VNPay is disabled. Configure Vnpay:HashSecret for {Environment}.", app.Environment.EnvironmentName);
+
+await using (var scope = app.Services.CreateAsyncScope())
 {
-    try
-    {
-        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        dbContext.Database.Migrate();
-    }
-    catch (Exception ex)
-    {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogWarning(ex, "Database migration was skipped because the database is unavailable.");
-    }
+    await DatabaseInitializer.InitializeAsync(scope.ServiceProvider);
 }
 
 // Configure the HTTP request pipeline.
@@ -86,6 +104,16 @@ else
 }
 
 app.UseHttpsRedirection();
+// Old CVs are served only through the application ownership check.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/cv", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+    await next();
+});
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>

@@ -19,7 +19,6 @@
     <aside class="mochi-card p-4 text-center">
         <img class="mochi-profile-photo mb-3" src="@(string.IsNullOrWhiteSpace(Model.applicationUser?.image_url) ? "/img/hih.png" : Model.applicationUser.image_url)" alt="@Model.FullName">
         <h2 class="h4 mb-1">@(!string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName : "Ứng viên")</h2>
-        <p class="text-muted mb-3">@Model.Email</p>
         <div class="mochi-info-list text-start">
             <div class="mochi-info-row">
                 <i class="fas fa-envelope text-primary"></i>
@@ -45,14 +44,15 @@
     <section class="mochi-card p-4">
         <div class="mochi-kv mb-4">
             <div class="key">Thư giới thiệu</div>
-            <div class="val fw-normal">@(!string.IsNullOrWhiteSpace(Model.cover_letter) ? Model.cover_letter : "Ứng viên chưa gửi thư giới thiệu.")</div>
+            <div class="val fw-normal job-message">@(!string.IsNullOrWhiteSpace(Model.cover_letter) ? Model.cover_letter : "Ứng viên chưa gửi thư giới thiệu.")</div>
         </div>
 
         <form asp-area="Company" asp-controller="Home" asp-action="UpdateFeedback" method="post" class="mochi-form-card p-0">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" name="id" value="@Model.Id" />
             <label for="feedback">Phản hồi nhà tuyển dụng</label>
-            <textarea id="feedback" name="Feedback" class="form-control" rows="8" placeholder="Nhập phản hồi lịch sự, rõ ràng để ứng viên dễ theo dõi.">@Model.Feedback</textarea>
+            <textarea id="feedback" asp-for="Feedback" required maxlength="3000" class="form-control" rows="8" placeholder="Nhập phản hồi lịch sự, rõ ràng để ứng viên dễ theo dõi."></textarea>
+            <span asp-validation-for="Feedback" class="text-danger"></span>
             <div class="d-flex justify-content-end gap-2 mt-3">
                 <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Home" asp-action="ViewListApplyJob">Hủy</a>
                 <button type="submit" class="btn btn-primary">
@@ -68,7 +68,7 @@
     <div id="pdfContainer" class="mochi-cv-overlay" aria-hidden="true">
         <div class="mochi-cv-shell">
             <div class="mochi-cv-bar">
-                <strong>CV của @Model.FullName</strong>
+                <a href="~/applications/@Model.Id/cv" target="_blank" rel="noopener">Mở CV trong tab mới</a>
                 <button id="closePdfButton" type="button" class="btn mochi-btn-soft">
                     <i class="fas fa-times me-2"></i>Đóng
                 </button>
@@ -88,7 +88,7 @@
         pdfContainer?.classList.add('is-open');
         pdfContainer?.setAttribute('aria-hidden', 'false');
         if (pdfFrame) {
-            pdfFrame.src = '@Model.url_cv';
+            pdfFrame.src = '@Url.Content("~/applications/" + Model.Id + "/cv")';
         }
     });
 

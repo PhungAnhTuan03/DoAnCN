@@ -4,19 +4,6 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.1.0-beta.0/libs/oversea/index.js"></script>
-<script>
-    new CozeWebSDK.WebChatClient({
-        config: {
-            bot_id: '7453312125973741569',
-        },
-        componentProps: {
-            title: 'Coze',
-        },
-    });
-</script>
-
-
 <style>
     .container.bg-white {
         width: 100% !important;
@@ -61,7 +48,7 @@
                         <div class="job-item p-4 mb-4">
                             <div class="row g-4">
                                 <div class="col-sm-12 col-md-8 d-flex align-items-center">
-                                    <img class="flex-shrink-0 img-fluid border rounded" src="@job.applicationUser?.image_url" alt="" style="width: 80px; height: 80px;">
+                                    <img class="flex-shrink-0 img-fluid border rounded" src="@(string.IsNullOrWhiteSpace(job.applicationUser?.image_url) ? "/img/hih.png" : job.applicationUser.image_url)" alt="" style="width: 80px; height: 80px;">
                                     <div class="text-start ps-4">
                                         <a asp-action="Details" asp-route-id="@job.Id">
                                             <!-- Thêm thẻ <a> với href tới trang chi tiết -->
@@ -80,11 +67,11 @@
                                 </div>
                                 <div class="col-sm-12 col-md-4 d-flex flex-column align-items-start align-items-md-end justify-content-center">
                                     <div class="d-flex mb-3">
-                                        <a class="btn btn-primary" href="/User/Home/Apply_job/@job.Id">Apply Now</a>
+                                        <partial name="_ApplyAction" model="job.Availability" />
                                     </div>
                                     <small class="text-truncate">
-                                        <i class="far fa-calendar-alt text-primary me-2"></i>    <i class="far fa-calendar-alt text-primary me-2"></i>
-                                        Date Line: @string.Format("{0:dd/MM/yyyy}", job.apply_date)
+                                        <i class="far fa-calendar-alt text-primary me-2"></i>
+                                        Hạn nộp: @string.Format("{0:dd/MM/yyyy}", job.apply_date)
                                     </small>
                                 </div>
                             </div>

@@ -1,0 +1,47 @@
+<form action="~/Home/ListJob#ket-qua" method="get" class="mochi-search mochi-panel mb-3">
+    <div class="mochi-search-grid">
+        <input type="text" name="job_name" value="@ViewBag.JobName" class="form-control" placeholder="Vị trí hoặc kỹ năng" aria-label="Vị trí hoặc kỹ năng" />
+        <select aria-label="Địa điểm" name="location" class="form-select">
+            <option value="">Mọi địa điểm</option>
+            <option value="Hà Nội" selected="@(ViewBag.Location == "Hà Nội")">Hà Nội</option>
+            <option value="Hồ Chí Minh" selected="@(ViewBag.Location == "Hồ Chí Minh")">TP. Hồ Chí Minh</option>
+            <option value="Đà Nẵng" selected="@(ViewBag.Location == "Đà Nẵng")">Đà Nẵng</option>
+            <option value="Hải Phòng" selected="@(ViewBag.Location == "Hải Phòng")">Hải Phòng</option>
+            <option value="Cần Thơ" selected="@(ViewBag.Location == "Cần Thơ")">Cần Thơ</option>
+            <option value="Bắc Ninh" selected="@(ViewBag.Location == "Bắc Ninh")">Bắc Ninh</option>
+            <option value="Đồng Nai" selected="@(ViewBag.Location == "Đồng Nai")">Đồng Nai</option>
+        </select>
+        <select aria-label="Kinh nghiệm" name="experience" class="form-select">
+            <option value="">Kinh nghiệm</option>
+            <option value="Không yêu cầu kinh nghiệm" selected="@(ViewBag.Experience == "Không yêu cầu kinh nghiệm")">Không yêu cầu kinh nghiệm</option>
+            <option value="Dưới 1 năm" selected="@(ViewBag.Experience == "Dưới 1 năm")">Dưới 1 năm</option>
+            <option value="1 năm" selected="@(ViewBag.Experience == "1 năm")">1 năm</option>
+            <option value="2 năm" selected="@(ViewBag.Experience == "2 năm")">2 năm</option>
+            <option value="3 năm" selected="@(ViewBag.Experience == "3 năm")">3 năm</option>
+            <option value="4 năm" selected="@(ViewBag.Experience == "4 năm")">4 năm</option>
+            <option value="5 năm" selected="@(ViewBag.Experience == "5 năm")">5 năm</option>
+            <option value="Trên 5 năm" selected="@(ViewBag.Experience == "Trên 5 năm")">Trên 5 năm</option>
+        </select>
+        <select aria-label="Mức lương" name="salary" class="form-select">
+            <option value="">Mức lương</option>
+            <option value="Dưới 10 triệu" selected="@(ViewBag.Salary == "Dưới 10 triệu")">Dưới 10 triệu</option>
+            <option value="10 - 15 triệu" selected="@(ViewBag.Salary == "10 - 15 triệu")">10 - 15 triệu</option>
+            <option value="15 - 20 triệu" selected="@(ViewBag.Salary == "15 - 20 triệu")">15 - 20 triệu</option>
+            <option value="20 - 25 triệu" selected="@(ViewBag.Salary == "20 - 25 triệu")">20 - 25 triệu</option>
+            <option value="25 - 30 triệu" selected="@(ViewBag.Salary == "25 - 30 triệu")">25 - 30 triệu</option>
+            <option value="30 - 35 triệu" selected="@(ViewBag.Salary == "30 - 35 triệu")">30 - 35 triệu</option>
+            <option value="35 - 40 triệu" selected="@(ViewBag.Salary == "35 - 40 triệu")">35 - 40 triệu</option>
+            <option value="Trên 50 triệu" selected="@(ViewBag.Salary == "Trên 50 triệu")">Trên 50 triệu</option>
+        </select>
+        <button type="submit" class="btn mochi-btn mochi-search-button"><i class="fas fa-search me-2"></i>Tìm kiếm</button>
+    </div>
+</form>
+
+<div class="quick-filters">
+    <a class="mochi-btn-soft btn btn-sm" href="/Home/ListJob?job_name=C%23">C#</a>
+    <a class="mochi-btn-soft btn btn-sm" href="/Home/ListJob?job_name=Intern">Thực tập sinh</a>
+    <a class="mochi-btn-soft btn btn-sm" href="/Home/ListJob?experience=Dưới 1 năm">Fresher</a>
+    <a class="mochi-btn-soft btn btn-sm" href="/Home/ListJob?location=Hồ Chí Minh">TP. Hồ Chí Minh</a>
+    <a class="mochi-btn-soft btn btn-sm" href="/Home/ListJob?location=Hà Nội">Hà Nội</a>
+    <a class="mochi-btn-soft btn btn-sm" href="/Home/ListJob?salary=Trên 50 triệu">Lương cao</a>
+</div>

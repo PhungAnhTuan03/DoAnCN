@@ -1,0 +1,12 @@
+@model (string? Name, string? Image)
+@if (!string.IsNullOrWhiteSpace(Model.Image))
+{
+    <img class="mochi-company-logo" src="@Model.Image" alt="@Model.Name">
+}
+else
+{
+    var words = (Model.Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = string.Concat(words.TakeLast(2).Select(w => w[0])).ToUpperInvariant();
+    var tone = initials.Sum(c => (int)c) % 5;
+    <span class="mochi-company-logo company-mark mark-@tone" aria-hidden="true">@(initials.Length > 0 ? initials : "K")</span>
+}

@@ -38,13 +38,16 @@
                                 </div>
                             </div>
                         </td>
-                        <td>@postjob.job_name</td>
+                        <td>@postjob.job_name <partial name="_JobStatus" model="postjob.Availability" /></td>
                         <td>@(postjob.job_Location?.province_name ?? "Chưa cập nhật")</td>
                         <td>@string.Format("{0:dd/MM/yyyy}", postjob.create_at)</td>
                         <td>
                             <div class="mochi-action-group">
                                 <a class="btn mochi-btn-soft btn-sm" href="/Admin/Home/Details/@postjob.Id">Chi tiết</a>
-                                <a class="btn btn-danger btn-sm" href="#" onclick="confirmDelete(@postjob.Id)">Xóa</a>
+                                <form asp-action="Delete" asp-route-id="@postjob.Id" method="post" class="m-0"
+                                      onsubmit="return confirm('Xóa tin này và các hồ sơ ứng tuyển liên quan?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">Xóa tin</button>
+                                </form>
                             </div>
                         </td>
                     </tr>
@@ -53,13 +56,3 @@
         </table>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        function confirmDelete(id) {
-            if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
-                window.location.href = "/Admin/Home/Delete/" + id;
-            }
-        }
-    </script>
-}

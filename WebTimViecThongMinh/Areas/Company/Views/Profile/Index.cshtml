@@ -1,4 +1,5 @@
 @model WebTimViecThongMinh.Models.ApplicationUser
+@inject WebTimViecThongMinh.Services.Vnpay.PaymentUi PaymentUi
 @{
     ViewData["Title"] = "Profile công ty";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
@@ -21,10 +22,13 @@
         <h2 class="h4 mb-1">@(!string.IsNullOrWhiteSpace(Model.company_name) ? Model.company_name : "Chưa cập nhật tên công ty")</h2>
         <p class="text-muted mb-3">@Model.Email</p>
         <div class="mochi-info-list text-start">
-            <div class="mochi-info-row">
-                <i class="fas fa-ticket-alt text-primary"></i>
-                <span>@Model.PostCount lượt đăng còn lại</span>
-            </div>
+            @if (PaymentUi.Enabled)
+            {
+                <div class="mochi-info-row">
+                    <i class="fas fa-ticket-alt text-primary"></i>
+                    <span>@Model.PostCount lượt đăng còn lại</span>
+                </div>
+            }
             <div class="mochi-info-row">
                 <i class="fas fa-globe text-primary"></i>
                 <span>@(Model.website ?? "Chưa cập nhật website")</span>

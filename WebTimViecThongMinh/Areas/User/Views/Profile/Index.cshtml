@@ -141,7 +141,7 @@
                                         </div>
                                         <div class="ml-auto align-self-end">
                                             <a class="btn btn-info" asp-area="User" asp-controller="Profile" asp-action="UpdateEducation" asp-route-id="@education.Id">Edit</a>
-                                            <form method="get" action="/User/Profile/DeleteEducation/@education.Id" onsubmit="return confirmDelete();" style="display: inline;">
+                                            <form method="post" asp-action="DeleteEducation" asp-route-id="@education.Id" onsubmit="return confirmDelete();" style="display: inline;">
                                                 <button type="submit" class="btn btn-warning ml-2">Delete</button>
                                             </form>
                                         </div>

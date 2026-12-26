@@ -1,80 +1,79 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using WebTimViecThongMinh.Models;
-using WebTimViecThongMinh.Repositories;
+using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Services.Vnpay;
 
 namespace WebTimViecThongMinh.Areas.Company.Controllers
 {
     [Area("Company")]
     [Authorize(Roles = SD.Role_Company)]
-    public class CheckoutController : Controller
+    public class CheckoutController(IVnPayService service, SandboxQuery sandbox, UserManager<ApplicationUser> users,
+        ApplicationDbContext db, ILogger<CheckoutController> logger) : Controller
     {
-        private readonly IVnPayService _vnPayService;
-        private readonly IVnPayRepository _vnPayRepository;
-        private readonly UserManager<ApplicationUser> _userManager;
-
-        public CheckoutController(IVnPayService vnPayService,
-            UserManager<ApplicationUser> userManager,
-            IVnPayRepository vnPayRepository)
-        {
-            _vnPayService = vnPayService;
-            _userManager = userManager;
-            _vnPayRepository = vnPayRepository;
-        }
-
-
         [HttpGet]
+        [ServiceFilter(typeof(PaymentUi))]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> PaymentCallbackVnpay()
         {
-            var find_company = await _userManager.GetUserAsync(User);
-            var response = _vnPayService.PaymentExecute(Request.Query);
+            var response = service.PaymentExecute(Request.Query);
+            if (response == null) return View("PaymentCallbackVnpay", "invalid");
+            var order = await db.PaymentOrders.FindAsync(response.OrderId);
+            if (order == null || order.CompanyId != users.GetUserId(User)) return NotFound();
+            var state = response.AmountInHundredths != order.Amount * 100L ? "invalid"
+                : order.Paid == true ? "paid"
+                : response.ResponseCode == "24" ? "cancelled"
+                : order.Paid == false || !response.Success ? "failed" : "pending";
+            if (state == "pending" && sandbox.Enabled) ViewBag.PendingOrderId = order.Id;
+            return View("PaymentCallbackVnpay", state);
+        }
 
-            // Kiểm tra nếu giao dịch đã tồn tại trong database
-            var existingTransaction = await _vnPayRepository.GetTransactionByIdAsync(response.TransactionId);
-            if (existingTransaction == null && response.VnPayResponseCode == "00")
+        [HttpPost, ValidateAntiForgeryToken]
+        [ServiceFilter(typeof(PaymentUi))]
+        public async Task<IActionResult> CheckSandbox(string id, CancellationToken cancellation)
+        {
+            if (!sandbox.Enabled || !Guid.TryParseExact(id, "N", out _)) return NotFound();
+            var companyId = users.GetUserId(User);
+            var order = await db.PaymentOrders.AsNoTracking()
+                .SingleOrDefaultAsync(o => o.Id == id && o.CompanyId == companyId, cancellation);
+            if (order == null) return NotFound();
+            if (order.Paid != null)
+                return View("PaymentCallbackVnpay", order.Paid == true ? "paid" : "failed");
+
+            var response = await sandbox.CheckAsync(order, cancellation);
+            if (response != null) await service.ConfirmAsync(response);
+            var paid = await db.PaymentOrders.Where(o => o.Id == id).Select(o => o.Paid).SingleAsync(cancellation);
+            if (paid == null) ViewBag.PendingOrderId = id;
+            return View("PaymentCallbackVnpay", paid switch { true => "paid", false => "failed", null => "pending" });
+        }
+
+        [HttpGet, AllowAnonymous]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Ipn()
+        {
+            try
             {
-                var postCountIncrement = 0;
-                // Xác định số bài viết được cộng thêm dựa trên số tiền
-                if (response.Amount >= 199000)
-                {
-                    postCountIncrement = 35;
-                }
-                else if (response.Amount >= 99000)
-                {
-                    postCountIncrement = 15;
-                }
-                else if (response.Amount >= 49000)
-                {
-                    postCountIncrement = 5;
-                }
-                // Tăng số bài viết của công ty
-                find_company.PostCount += postCountIncrement;
-                var newVnpay = new VnpayModel
-                {
-                    OrderDescription = response.OrderDescription,
-                    TransactionId = response.TransactionId,
-                    OrderId = response.OrderId,
-                    PaymentMethod = response.PaymentMethod,
-                    PostCount = find_company.PostCount,
-                    PaymentId = response.PaymentId,
-                    Amount = response.Amount,
-                    create_at = DateTime.Now,
-                    applicationUserId = find_company.Id
-                };
-                // Lưu giao dịch và cập nhật dữ liệu người dùng
-                await _vnPayRepository.AddBillAsync(newVnpay);
-                await _userManager.UpdateAsync(find_company);
-
-                return View(newVnpay);
+                var response = service.PaymentExecute(Request.Query);
+                return Reply(response == null ? "97" : await service.ConfirmAsync(response));
             }
-            else
+            catch (Exception ex)
             {
-                // Xử lý nếu giao dịch không thành công
-                return View();
+                logger.LogError(ex, "Could not process VNPay IPN.");
+                return Reply("99");
             }
         }
 
+        private JsonResult Reply(string code) => Json(new Dictionary<string, string>
+        {
+            ["RspCode"] = code,
+            ["Message"] = code switch
+            {
+                "00" => "Confirm Success", "01" => "Order not found",
+                "02" => "Order already confirmed", "04" => "Invalid amount",
+                "97" => "Invalid signature or parameters", _ => "Unknown error"
+            }
+        });
     }
 }

@@ -1,4 +1,5 @@
 @model WebTimViecThongMinh.Models.PostJob
+@inject WebTimViecThongMinh.Services.Vnpay.PaymentUi PaymentUi
 @{
     ViewData["Title"] = "Thêm tin tuyển dụng";
     Layout = "~/Views/Shared/_LayoutCompany.cshtml";
@@ -14,14 +15,13 @@
     <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Home" asp-action="ViewPost"><i class="fas fa-arrow-left me-2"></i>Trở về</a>
 </div>
 
-@if (noPostQuota)
+@if (PaymentUi.Enabled && noPostQuota)
 {
     <div class="mochi-alert">
         <div class="mochi-badge"><i class="fas fa-ticket-alt"></i> Hết lượt đăng tin</div>
         <h2 class="mt-3">Bạn chưa thể đăng thêm bài tuyển dụng</h2>
-        <p class="text-muted mb-4">Tài khoản công ty hiện không còn lượt đăng bài. Hãy nạp thêm gói phù hợp để tiếp tục tạo chiến dịch tuyển dụng mới.</p>
         <div class="mochi-card-actions">
-            <a class="btn btn-primary" asp-area="Company" asp-controller="Payment" asp-action="Purchase"><i class="fas fa-credit-card me-2"></i>Nạp lượt đăng ngay</a>
+            <a class="btn btn-primary" asp-area="Company" asp-controller="Payment" asp-action="Purchase">Nạp lượt đăng</a>
             <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Payment" asp-action="ListHistoryPayment">Xem lịch sử nạp</a>
         </div>
     </div>
@@ -64,6 +64,7 @@ else
                     <select asp-for="employmentType" class="form-select">
                         <option value="Full-Time">Full-Time</option>
                         <option value="Part-Time">Part-Time</option>
+                        <option value="Intern">Intern (Thực tập sinh)</option>
                     </select>
                     <span asp-validation-for="employmentType" class="text-danger"></span>
                 </div>

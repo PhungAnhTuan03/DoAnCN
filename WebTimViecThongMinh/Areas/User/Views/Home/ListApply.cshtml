@@ -26,19 +26,22 @@
                                     <div class="fw-bold mb-2">@job.companyName</div>
                                     <div class="mochi-meta">
                                         <span><i class="fa fa-envelope text-primary me-1"></i>@job.emailCompany</span>
-                                        <span><i class="fa fa-phone text-primary me-1"></i>@job.contact_noCompany</span>
+                                        @if (!string.IsNullOrWhiteSpace(job.contact_noCompany))
+                                        {
+                                            <span><i class="fa fa-phone text-primary me-1"></i>@job.contact_noCompany</span>
+                                        }
                                         <span><i class="far fa-calendar-alt text-primary me-1"></i>@string.Format("{0:dd/MM/yyyy}", job.create_at)</span>
                                     </div>
                                 </div>
                             </div>
                             <div class="text-end">
-                                @if (job.Feedback == null)
+                                @if (string.IsNullOrWhiteSpace(job.Feedback))
                                 {
-                                    <span class="mochi-status waiting"><i class="fas fa-clock"></i>Đang chờ</span>
+                                    <span class="mochi-status waiting"><i class="fas fa-clock"></i>Chờ phản hồi</span>
                                 }
                                 else
                                 {
-                                    <span class="mochi-status"><i class="fas fa-check"></i>Đã duyệt</span>
+                                    <span class="mochi-status"><i class="fas fa-check"></i>Đã phản hồi</span>
                                 }
                                 <div class="mt-3">
                                     <a class="btn mochi-btn-soft" href="/User/Home/DetailsApply/@job.Id">Xem chi tiết</a>

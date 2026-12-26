@@ -10,6 +10,15 @@ obj/
 
 .DS_Store
 Thumbs.db
+node_modules/
+.env
+.env.*
+*.local.json
+*.bak
+*.mdf
+*.ldf
+PhongVan-KingJob/
 
-WebTimViecThongMinh/wwwroot/cv/*.pdf
+WebTimViecThongMinh/App_Data/
+WebTimViecThongMinh/wwwroot/cv/
 WebTimViecThongMinh/wwwroot/img/*_*

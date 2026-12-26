@@ -1,0 +1,5 @@
+@model JobAvailability
+@if (!Model.CanApply)
+{
+    <span class="mochi-status job-closed">@(Model.Expired ? "Hết hạn" : "Đã đóng")</span>
+}

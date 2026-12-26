@@ -344,6 +344,10 @@ namespace WebTimViecThongMinh.Migrations
 
                     b.HasIndex("post_JobId");
 
+                    b.HasIndex("applicationUserId", "post_JobId")
+                        .IsUnique()
+                        .HasFilter("[applicationUserId] IS NOT NULL");
+
                     b.ToTable("apply_Jobs");
                 });
 
@@ -522,6 +526,34 @@ namespace WebTimViecThongMinh.Migrations
                     b.ToTable("post_Jobs_images");
                 });
 
+            modelBuilder.Entity("WebTimViecThongMinh.Models.SavedJob", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PostJobId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostJobId");
+
+                    b.HasIndex("ApplicationUserId", "PostJobId")
+                        .IsUnique();
+
+                    b.ToTable("saved_Jobs");
+                });
+
             modelBuilder.Entity("WebTimViecThongMinh.Models.University", b =>
                 {
                     b.Property<int>("Id")
@@ -557,6 +589,43 @@ namespace WebTimViecThongMinh.Migrations
                     b.HasIndex("applicationUserId");
 
                     b.ToTable("company_image");
+                });
+
+            modelBuilder.Entity("WebTimViecThongMinh.Models.Vnpay.PaymentOrder", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("Paid")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Posts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TransactionNo")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("TransactionNo")
+                        .IsUnique()
+                        .HasFilter("[TransactionNo] IS NOT NULL");
+
+                    b.ToTable("PaymentOrders");
                 });
 
             modelBuilder.Entity("WebTimViecThongMinh.Models.VnpayModel", b =>
@@ -735,6 +804,25 @@ namespace WebTimViecThongMinh.Migrations
                     b.Navigation("post_Job");
                 });
 
+            modelBuilder.Entity("WebTimViecThongMinh.Models.SavedJob", b =>
+                {
+                    b.HasOne("WebTimViecThongMinh.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebTimViecThongMinh.Models.PostJob", "PostJob")
+                        .WithMany()
+                        .HasForeignKey("PostJobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("PostJob");
+                });
+
             modelBuilder.Entity("WebTimViecThongMinh.Models.UserImage", b =>
                 {
                     b.HasOne("WebTimViecThongMinh.Models.ApplicationUser", "applicationUser")
@@ -742,6 +830,15 @@ namespace WebTimViecThongMinh.Migrations
                         .HasForeignKey("applicationUserId");
 
                     b.Navigation("applicationUser");
+                });
+
+            modelBuilder.Entity("WebTimViecThongMinh.Models.Vnpay.PaymentOrder", b =>
+                {
+                    b.HasOne("WebTimViecThongMinh.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("WebTimViecThongMinh.Models.VnpayModel", b =>

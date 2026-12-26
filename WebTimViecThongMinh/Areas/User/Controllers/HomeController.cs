@@ -1,179 +1,140 @@
-﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
+using iTextSharp.text.pdf;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
 using WebTimViecThongMinh.Repositories;
-using iTextSharp.text.pdf;
-using Microsoft.AspNetCore.Authorization;
-namespace WebTimViecThongMinh.Areas.User.Controllers
+using WebTimViecThongMinh.Services;
+
+namespace WebTimViecThongMinh.Areas.User.Controllers;
+
+[Area("User")]
+[Authorize(Roles = SD.Role_User)]
+public class HomeController(ApplicationDbContext context, IPostJobRepository posts,
+    UserManager<ApplicationUser> users, IApplyJobRepository applications, CvStorage storage) : Controller
 {
-    [Area("User")]
-    [Authorize(Roles = SD.Role_User)]
-    public class HomeController : Controller
+    [HttpGet]
+    public async Task<IActionResult> ListApply()
     {
+        var userId = users.GetUserId(User);
+        if (userId == null) return NotFound();
+        return View(await applications.GetAllApplyByUserIdAsync(userId));
+    }
 
-        private readonly ILocationRepository _locationRepository;
-        private readonly IExperienceRepository _experience;
-        private readonly IMajorRepository _major;
-        private readonly ApplicationDbContext _context;
-        private readonly IPostJobRepository _post_job;
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IApplyJobRepository _apply_job;
-        public HomeController(ApplicationDbContext context,
-           ILocationRepository locationRepository,
-           IExperienceRepository experience,
-           IMajorRepository major,
-           IPostJobRepository post_job,
-           UserManager<ApplicationUser> userManager,
-           IApplyJobRepository apply_job)
+    [HttpGet]
+    public async Task<IActionResult> DetailsApply(int id)
+    {
+        var application = await applications.GetByIdAsync(id);
+        var user = await users.GetUserAsync(User);
+        if (application == null || user == null || application.applicationUserId != user.Id)
+            return NotFound();
+        ViewBag.InfoUser = user;
+        return View(application);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Apply_job(int id)
+    {
+        var user = await users.GetUserAsync(User);
+        var post = await posts.GetByIdAsync(id);
+        if (user == null || post == null) return NotFound();
+        var existing = await ExistingApplication(user.Id, id);
+        if (existing != null) return RedirectToAction(nameof(DetailsApply), new { id = existing });
+        if (!post.AcceptsApplications) return ClosedJob(post);
+        ViewBag.post_jobs = post;
+        return View(new ApplyJob { FullName = user.fullname, Email = user.Email });
+    }
+
+    private IActionResult ClosedJob(PostJob post)
+    {
+        if (!post.Availability.Expired) return NotFound();
+        return RedirectToAction("Details", "Home", new { area = "", id = post.Id });
+    }
+
+    private Task<int?> ExistingApplication(string userId, int jobId) =>
+        context.apply_Jobs.Where(a => a.applicationUserId == userId && a.post_JobId == jobId)
+            .Select(a => (int?)a.Id).FirstOrDefaultAsync();
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Apply_job(int id, [Bind("FullName,Email,cover_letter")] ApplyJob application, IFormFile? url_cv)
+    {
+        var userId = users.GetUserId(User);
+        var post = await posts.GetByIdAsync(id);
+        if (userId == null || post == null) return NotFound();
+        if (!post.AcceptsApplications) return ClosedJob(post);
+        var existing = await ExistingApplication(userId, id);
+        if (existing != null) return RedirectToAction(nameof(DetailsApply), new { id = existing });
+
+        ViewBag.post_jobs = post;
+        application.FullName = application.FullName?.Trim();
+        application.Email = application.Email?.Trim();
+        application.cover_letter = application.cover_letter?.Trim();
+        if (string.IsNullOrEmpty(application.FullName))
+            ModelState.AddModelError(nameof(application.FullName), "Vui lòng nhập họ tên.");
+        if (string.IsNullOrEmpty(application.Email) || !new EmailAddressAttribute().IsValid(application.Email))
+            ModelState.AddModelError(nameof(application.Email), "Vui lòng nhập email hợp lệ.");
+        if (string.IsNullOrEmpty(application.cover_letter))
+            ModelState.AddModelError(nameof(application.cover_letter), "Vui lòng nhập thư giới thiệu.");
+        if (url_cv == null || !IsValidPdf(url_cv))
+            ModelState.AddModelError(nameof(url_cv), "Hãy chọn tệp PDF đọc được, có ít nhất một trang và tối đa 10 MB.");
+        if (!ModelState.IsValid || url_cv == null) return View(application);
+
+        application.post_JobId = post.Id;
+        application.application_userId = post.applicationUserId;
+        application.applicationUserId = userId;
+        application.imageCompany = post.applicationUser?.image_url;
+        application.companyName = post.applicationUser?.company_name;
+        application.emailCompany = post.applicationUser?.Email;
+        application.contact_noCompany = post.applicationUser?.mobile_no;
+        application.create_at = application.update_at = DateTime.Now;
+        try
         {
-            _context = context;
-            _locationRepository = locationRepository;
-            _experience = experience;
-            _major = major;
-            _post_job = post_job;
-            _userManager = userManager;
-            _apply_job = apply_job;
-
+            application.url_cv = await storage.SaveAsync(url_cv);
         }
-        [HttpGet]
-        public async Task<IActionResult> Apply_job(int Id)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            var post_jobs = await _post_job.GetByIdAsync(Id);
-            if (post_jobs == null)
-            {
-                return NotFound();
-            }
-            ViewBag.post_jobs = post_jobs;
-            return View();
-        }
-        [HttpGet]
-        public async Task<IActionResult> ListApply()
-        {
-            var find_user = await _userManager.GetUserAsync(User);
-            if (find_user != null)
-            {
-
-                var list_apply = await _apply_job.GetAllApplyByUserIdAsync(find_user.Id);
-                /*            var infoCompany = await _post_job.GetByIdAsync(list_apply.)*/
-                return View(list_apply);
-            }
-            else
-            {
-                return NotFound();
-            }
-
-        }
-        [HttpGet]
-        public async Task<IActionResult> DetailsApply(int id)
-        {
-            var applyJob = await _apply_job.GetByIdAsync(id);
-            var infoUser = await _userManager.GetUserAsync(User);
-            ViewBag.InfoUser = infoUser;
-            return View(applyJob);
-        }
-        [HttpPost]
-        public async Task<IActionResult> Apply_job(int Id, [Bind("FullName,Email,cover_letter")] ApplyJob apply_job, IFormFile url_cv)
-        {
-            var find_user = await _userManager.GetUserAsync(User);
-            if (find_user == null)
-            {
-                /*return NotFound();*/
-                return View("Thiếu Id user");
-            }
-
-            var post = await _post_job.GetByIdAsync(Id);
-            if (post == null)
-            {
-                /*    return NotFound();*/
-                return View("Thiếu Id postjob");
-            }
-
-            if (ModelState.IsValid)
-            {
-                if (url_cv != null && IsCVFile(url_cv) && IsFileSizeValid(url_cv))
-                {
-                    // Lưu CV
-                    apply_job.url_cv = await SaveCV(url_cv);
-                }
-                else
-                {
-                    ModelState.AddModelError("url_cv", "Vui lòng chọn một tệp pdf hợp lệ và có kích thước nhỏ hơn 10MB.");
-                    return View(apply_job);
-                }
-                apply_job.post_JobId = post.Id;
-                apply_job.application_userId = post.applicationUserId;
-                apply_job.applicationUserId = find_user.Id;
-                apply_job.imageCompany = post.applicationUser?.image_url;
-                apply_job.companyName = post.applicationUser?.company_name;
-                apply_job.emailCompany = post.applicationUser?.Email;
-                apply_job.contact_noCompany = post.applicationUser?.mobile_no;
-                apply_job.create_at = DateTime.Now;
-                apply_job.update_at = DateTime.Now;
-                await _apply_job.AddAsync(apply_job);
-                /*   return View(apply_job);*/
-                return RedirectToAction(nameof(ListApply));
-            }
-            else
-            {
-                return BadRequest("Có gì đó không đúng");
-            }
-        }
-        private bool IsCVFile(IFormFile file)
-        {
-            // Kiểm tra phần mở rộng của file có phải là pdf hay không
-            var allowedExtensions = new[] { ".pdf" };
-            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-            if (!allowedExtensions.Contains(fileExtension))
-            {
-                return false;
-            }
-
-            // Kiểm tra nội dung của tệp tin để đảm bảo rằng đây là tệp tin PDF hợp lệ
-            try
-            {
-                using (var reader = new PdfReader(file.OpenReadStream()))
-                {
-                    // Nếu không có lỗi khi mở tệp tin, và có ít nhất một trang trong tệp tin PDF
-                    return reader.NumberOfPages > 0;
-                }
-            }
-            catch
-            {
-                // Nếu có lỗi khi mở tệp tin hoặc tệp tin không có trang nào, trả về false
-                return false;
-            }
+            ModelState.AddModelError(nameof(url_cv), "Không thể lưu CV. Vui lòng thử lại.");
+            return View(application);
         }
 
-        //Hàm lưu cv
-        private async Task<string> SaveCV(IFormFile url_cv)
+        try
         {
-            try
-            {
-                //đảm bảo tên cv là duy nhất khi up
-                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(url_cv.FileName);
-                var savePath = Path.Combine("wwwroot/cv", fileName); // Thay đổi đường dẫn theo cấu hình của bạn
-                using (var fileStream = new FileStream(savePath, FileMode.Create))
-                {
-                    await url_cv.CopyToAsync(fileStream);
-                }
-                return "/cv/" + fileName;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-                return null;
-            }
+            await applications.AddAsync(application);
         }
-
-        private bool IsFileSizeValid(IFormFile file)
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
-            // Kiểm tra kích thước file không vượt quá 10MB
-            var maxSize = 10 * 1024 * 1024; // 10MB
-            return file.Length <= maxSize;
+            // A concurrent submit may have won after the initial check.
+            storage.RemoveUpload(application.url_cv);
+            existing = await ExistingApplication(userId, id);
+            if (existing == null) throw;
+            return RedirectToAction(nameof(DetailsApply), new { id = existing });
         }
+        catch
+        {
+            storage.RemoveUpload(application.url_cv);
+            throw;
+        }
+        return RedirectToAction(nameof(ListApply));
+    }
 
-
-
+    private static bool IsValidPdf(IFormFile file)
+    {
+        if (file.Length is <= 0 or > 10 * 1024 * 1024 ||
+            !Path.GetExtension(file.FileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return false;
+        try
+        {
+            using var stream = file.OpenReadStream();
+            using var reader = new PdfReader(stream);
+            return reader.NumberOfPages > 0;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return false;
+        }
     }
 }

@@ -1,11 +1,12 @@
-﻿namespace WebTimViecThongMinh.Models.Vnpay
-{
-    public class PaymentInformationModel
-    {
-        public string OrderType { get; set; }
-        public double Amount { get; set; }
-        public string OrderDescription { get; set; }
-        public string Name { get; set; }
+namespace WebTimViecThongMinh.Models.Vnpay;
 
-    }
+public static class PostingPackages
+{
+    public static int PostsFor(int amount) => amount switch
+    {
+        49000 => 5,
+        99000 => 15,
+        199000 => 35,
+        _ => 0
+    };
 }

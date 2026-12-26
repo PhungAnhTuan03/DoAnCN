@@ -10,14 +10,17 @@
     <div class="container">
         <div class="mochi-panel p-4 p-lg-5 mb-4">
             <div class="mochi-job-top align-items-center">
-                <img class="mochi-company-logo" src="@(string.IsNullOrWhiteSpace(Model.image_url) ? "/img/hih.png" : Model.image_url)" alt="@Model.company_name">
+                <partial name="_CompanyLogo" model="(Model.company_name, Model.image_url)" />
                 <div>
                     <div class="mochi-badge"><i class="fas fa-building"></i> Hồ sơ công ty</div>
                     <h1 class="mt-3 mb-2">@Model.company_name</h1>
                     <div class="mochi-meta">
                         <span><i class="fa fa-envelope text-primary me-1"></i>@Model.Email</span>
-                        <span><i class="fa fa-phone text-primary me-1"></i>@(Model.contact_no ?? Model.mobile_no)</span>
-                        <span><i class="fa fa-briefcase text-primary me-1"></i>@Model.category</span>
+                        @if (!string.IsNullOrWhiteSpace(Model.contact_no ?? Model.mobile_no))
+                        {
+                            <span><i class="fa fa-phone text-primary me-1"></i>@(Model.contact_no ?? Model.mobile_no)</span>
+                        }
+                        <span><i class="fa fa-briefcase text-primary me-1"></i>@(Model.category ?? "Nhà tuyển dụng")</span>
                     </div>
                 </div>
             </div>
@@ -34,26 +37,7 @@
                     <div class="d-grid gap-3">
                         @foreach (var job in companyJobs)
                         {
-                            <article class="mochi-job-card job-item">
-                                <div class="mochi-job-top">
-                                    <img class="mochi-job-logo" src="@(string.IsNullOrWhiteSpace(Model.image_url) ? "/img/hih.png" : Model.image_url)" alt="@Model.company_name">
-                                    <div class="flex-grow-1">
-                                        <a class="mochi-job-title" href="/Home/Details/@job.Id"><h5 class="mb-2">@job.job_name</h5></a>
-                                        <div class="mochi-meta">
-                                            <span><i class="fa fa-map-marker-alt text-primary me-1"></i>@(job.job_Location?.province_name ?? "Không rõ")</span>
-                                            <span><i class="far fa-clock text-primary me-1"></i>@job.employmentType</span>
-                                            <span><i class="far fa-money-bill-alt text-primary me-1"></i>@string.Format("{0} - {1} triệu", job.salary_min, job.salary_max)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
-                                    <small class="text-muted"><i class="far fa-calendar-alt text-primary me-2"></i>Hạn nộp: @string.Format("{0:dd/MM/yyyy}", job.apply_date)</small>
-                                    <div class="mochi-card-actions">
-                                        <a class="btn mochi-btn-soft" href="/Home/Details/@job.Id">Xem</a>
-                                        <a class="btn btn-primary" href="/User/Home/Apply_job/@job.Id">Ứng tuyển</a>
-                                    </div>
-                                </div>
-                            </article>
+                            <partial name="_JobCard" model="job" />
                         }
                     </div>
                 }
@@ -68,7 +52,7 @@
                 <div class="mochi-info-list">
                     <div class="mochi-info-row"><i class="fa fa-globe text-primary"></i><span>@(Model.website ?? "Chưa cập nhật website")</span></div>
                     <div class="mochi-info-row"><i class="fa fa-map-marker-alt text-primary"></i><span>@(Model.address ?? "Chưa cập nhật địa chỉ")</span></div>
-                    <div class="mochi-info-row"><i class="fa fa-user text-primary"></i><span>@Model.fullname</span></div>
+                    <div class="mochi-info-row"><i class="fa fa-user text-primary"></i><span>@(Model.fullname ?? Model.company_name)</span></div>
                     <div class="mochi-info-row"><i class="fa fa-id-badge text-primary"></i><span>@(Model.position_title ?? "Chưa cập nhật vị trí")</span></div>
                 </div>
                 <a class="btn btn-primary w-100 mt-4" href="/Home/ListJob">Xem thêm việc làm</a>

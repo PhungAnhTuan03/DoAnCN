@@ -7,7 +7,7 @@ namespace WebTimViecThongMinh.Repositories
     {
         Task<IEnumerable<PostJob>> GetAllAsync();
         Task<IEnumerable<PostJob>> GetAllByCompanyIdAsync(string id);
-        Task<IEnumerable<PostJob>> GetAllRelatedJobsById(string jobName, int id);
+        Task<List<PostJob>> GetRelatedAsync(PostJob source);
         Task<PostJob> GetByIdAsync(int id);
         Task<int> CountAllPostByIdCompany(string idCompany);
         Task<int> CountAllPostByAdmin();
@@ -15,6 +15,7 @@ namespace WebTimViecThongMinh.Repositories
         Task UpdateAsync(PostJob post_Job);
         Task DeleteAsync(int id);
         Task<IEnumerable<PostJobDto>> GetAllJobAPIAsync();
+        Task<PostJobDto?> GetJobAPIAsync(int id);
         Task<int> CountBaiTuyenDungAsync();
     }
 }

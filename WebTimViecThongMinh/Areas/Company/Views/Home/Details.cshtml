@@ -26,6 +26,7 @@
             <img class="mochi-company-logo" src="@(string.IsNullOrWhiteSpace(Model.applicationUser?.image_url) ? "/img/hih.png" : Model.applicationUser.image_url)" alt="@Model.applicationUser?.company_name">
             <div>
                 <h2 class="mb-2">@Model.job_name</h2>
+        <partial name="_JobStatus" model="Model.Availability" />
                 <div class="mochi-meta">
                     <span><i class="fas fa-building text-primary me-1"></i>@(Model.applicationUser?.company_name ?? "Công ty")</span>
                     <span><i class="fas fa-map-marker-alt text-primary me-1"></i>@(Model.job_Location?.province_name ?? "Chưa cập nhật")</span>

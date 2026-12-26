@@ -58,28 +58,23 @@ namespace WebTimViecThongMinh.Areas.User.Controllers
             return View(find_user);
         }
         [HttpGet]
-        public async Task<IActionResult> AddEducation()
-        {
+        public Task<IActionResult> AddEducation() => EducationForm(new Education());
 
-            var majors = await _majorRepository.GetAllAsync();
-            var universities = await _universityRepository.GetAllAsync();
-            ViewBag.Majors = new SelectList(majors, "Id", "major_name");
-            ViewBag.Universities = new SelectList(universities, "Id", "university_name");
-            return View();
+        private async Task<IActionResult> EducationForm(Education education)
+        {
+            ViewBag.Majors = new SelectList(await _majorRepository.GetAllAsync(), "Id", "major_name");
+            ViewBag.Universities = new SelectList(await _universityRepository.GetAllAsync(), "Id", "university_name");
+            return View(education);
         }
 
         [HttpGet]
         public async Task<IActionResult> UpdateEducation(int id)
         {
-            var education = await _educationRepository.GetByIdAsync(id);
-            var major = await _majorRepository.GetAllAsync();
-            var university = await _universityRepository.GetAllAsync();
-            ViewBag.Majors = new SelectList(major, "Id", "major_name");
-            ViewBag.Universities = new SelectList(university, "Id", "university_name");
-
-            return View(education);
+            var education = await _context.educations.FindAsync(id);
+            if (education == null || education.applicationUserId != _userManager.GetUserId(User))
+                return NotFound();
+            return await EducationForm(education);
         }
-
 
         // POST: Company/Home/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -140,100 +135,55 @@ namespace WebTimViecThongMinh.Areas.User.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateEducation(int id, [Bind("gpa, start_date, end_date, universityId, MajorId")] Education educationUser)
+        public async Task<IActionResult> UpdateEducation(int id, [Bind("gpa,start_date,end_date,universityId,MajorId")] Education input)
         {
-            var find_user = await _userManager.GetUserAsync(User);
-            if (find_user == null)
-            {//Khó xảy ra vì đã chuyển hướng từ phân quyền
-                return NotFound("Chưa đăng nhập");
-            }
-            var find_education = await _educationRepository.GetByIdAsync(id);
-            if (find_education == null || educationUser == null)
-            {
-                return NotFound("Id education không hợp lệ");
-            }
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    if (ModelState.IsValid)
-                    {
-                        if (find_user != null)
-                        {
-                            find_education.gpa = educationUser.gpa;
-                            find_education.start_date = educationUser.start_date;
-                            find_education.end_date = educationUser.end_date;
-                            find_education.universityId = educationUser.universityId;
-                            find_education.MajorId = educationUser.MajorId;
-                            var majors = await _majorRepository.GetAllAsync();
-                            var universities = await _universityRepository.GetAllAsync();
-                            ViewBag.Majors = new SelectList(majors, "Id", "major_name");
-                            ViewBag.Universities = new SelectList(universities, "Id", "university_name");
-                            await _educationRepository.UpdateAsync(find_education);
-                        }
-                    }
-                }
-                catch
-                {
-                    return NotFound("du lieu ko hop le");
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(find_user);
+            var education = await _context.educations.FindAsync(id);
+            if (education == null || education.applicationUserId != _userManager.GetUserId(User))
+                return NotFound();
+            input.Id = id;
+            if (!await ValidateEducationAsync(input)) return await EducationForm(input);
+
+            education.gpa = input.gpa;
+            education.start_date = input.start_date;
+            education.end_date = input.end_date;
+            education.universityId = input.universityId;
+            education.MajorId = input.MajorId;
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddEducation(Education educationUser)
+        public async Task<IActionResult> AddEducation([Bind("gpa,start_date,end_date,universityId,MajorId")] Education input)
         {
-            var find_user = await _userManager.GetUserAsync(User);
-            if (find_user == null)
-            {//Khó xảy ra vì đã chuyển hướng từ phân quyền
-                return NotFound("Chưa đăng nhập");
-            }
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    if (ModelState.IsValid)
-                    {
-                        if (find_user != null)
-                        {
-                            educationUser.applicationUserId = find_user.Id;
-                            var majors = await _majorRepository.GetAllAsync();
-                            var universities = await _universityRepository.GetAllAsync();
-                            ViewBag.Majors = new SelectList(majors, "Id", "major_name");
-                            ViewBag.Universities = new SelectList(universities, "Id", "university_name");
-                            await _educationRepository.AddAsync(educationUser);
-                        }
-                    }
-                }
-                catch
-                {
-                    return NotFound();
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(find_user);
-        }
-
-        // GET: Company/Home/Delete/5
-        public async Task<IActionResult> DeleteEducation(int id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var education = await _educationRepository.GetByIdAsync(id);
-            if (education == null)
-            {
-                return NotFound();
-            }
-            await _educationRepository.DeleteAsync(id);
+            if (!await ValidateEducationAsync(input)) return await EducationForm(input);
+            input.applicationUserId = _userManager.GetUserId(User);
+            await _educationRepository.AddAsync(input);
             return RedirectToAction(nameof(Index));
         }
 
+        private async Task<bool> ValidateEducationAsync(Education input)
+        {
+            if (input.universityId == null || await _context.universities.FindAsync(input.universityId) == null)
+                ModelState.AddModelError(nameof(input.universityId), "Vui lòng chọn trường.");
+            if (input.MajorId == null || await _context.majors.FindAsync(input.MajorId) == null)
+                ModelState.AddModelError(nameof(input.MajorId), "Vui lòng chọn chuyên ngành.");
+            if (input.start_date > input.end_date)
+                ModelState.AddModelError(nameof(input.end_date), "Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+            return ModelState.IsValid;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteEducation(int id)
+        {
+            var education = await _context.educations.FindAsync(id);
+            if (education == null || education.applicationUserId != _userManager.GetUserId(User))
+                return NotFound();
+            _context.educations.Remove(education);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
 
         private bool IsImageFile(IFormFile file)
         {

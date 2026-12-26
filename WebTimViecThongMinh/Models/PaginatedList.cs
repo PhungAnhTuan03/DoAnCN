@@ -7,9 +7,11 @@ namespace WebTimViecThongMinh.Models
     {
         public int PageIndex { get; private set; }
         public int TotalPages { get; private set; }
+        public int TotalCount { get; }
         public PaginatedList(List<T> items, int count, int pageIndex, int pageSize)
         {
             PageIndex = pageIndex;
+            TotalCount = count;
             TotalPages = (int)Math.Ceiling(count / (double)pageSize);
             this.AddRange(items);
         }
@@ -24,9 +26,9 @@ namespace WebTimViecThongMinh.Models
         int pageIndex, int pageSize)
         {
             var count = await source.CountAsync();
-            var items = await source.Skip((pageIndex - 1) *
-
-            pageSize).Take(pageSize).ToListAsync();
+            var lastPage = Math.Max(1, (int)Math.Ceiling(count / (double)pageSize));
+            pageIndex = Math.Clamp(pageIndex, 1, lastPage);
+            var items = await source.Skip((pageIndex - 1) * pageSize).Take(pageSize).ToListAsync();
 
             return new PaginatedList<T>(items, count, pageIndex, pageSize);
         }

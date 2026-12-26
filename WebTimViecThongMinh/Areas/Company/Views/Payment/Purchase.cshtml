@@ -13,40 +13,35 @@
     <a class="btn mochi-btn-soft" asp-area="Company" asp-controller="Payment" asp-action="ListHistoryPayment">Lịch sử nạp</a>
 </div>
 
+@if (ViewBag.PaymentReady != true)
+{
+    <div class="alert alert-warning" role="alert">VNPay chưa được cấu hình. Vui lòng liên hệ quản trị viên để kích hoạt thanh toán.</div>
+}
 <div class="mochi-company-grid">
     <form method="POST" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment" class="mochi-company-card mochi-card">
-        <input type="hidden" name="Name" value="@Model.company_name" />
         <input type="hidden" name="Amount" value="49000" />
-        <input type="hidden" name="OrderDescription" value="thanh toán gói 49k cho 5 bài tuyển dụng" />
-        <input type="hidden" name="OrderType" value="other" />
         <div class="mochi-stat-icon"><i class="fas fa-seedling"></i></div>
         <h2>Basic</h2>
         <h3>49,000 VND</h3>
         <p class="text-muted">5 bài tuyển dụng cho doanh nghiệp nhỏ hoặc chiến dịch thử nghiệm.</p>
-        <button type="submit" class="btn btn-primary w-100">Nạp gói Basic</button>
+        <button type="submit" disabled="@(ViewBag.PaymentReady != true)" class="btn btn-primary w-100">Nạp gói Basic</button>
     </form>
 
     <form method="POST" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment" class="mochi-company-card mochi-card">
-        <input type="hidden" name="Name" value="@Model.company_name" />
         <input type="hidden" name="Amount" value="99000" />
-        <input type="hidden" name="OrderDescription" value="thanh toán gói 99k cho 15 bài tuyển dụng" />
-        <input type="hidden" name="OrderType" value="other" />
         <div class="mochi-stat-icon"><i class="fas fa-star"></i></div>
         <h2>Standard</h2>
         <h3>99,000 VND</h3>
         <p class="text-muted">15 bài tuyển dụng, tiết kiệm hơn cho công ty tuyển đều trong tháng.</p>
-        <button type="submit" class="btn btn-primary w-100">Nạp gói Standard</button>
+        <button type="submit" disabled="@(ViewBag.PaymentReady != true)" class="btn btn-primary w-100">Nạp gói Standard</button>
     </form>
 
     <form method="POST" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment" class="mochi-company-card mochi-card">
-        <input type="hidden" name="Name" value="@Model.company_name" />
         <input type="hidden" name="Amount" value="199000" />
-        <input type="hidden" name="OrderDescription" value="thanh toán gói 199k cho 35 bài tuyển dụng" />
-        <input type="hidden" name="OrderType" value="other" />
         <div class="mochi-stat-icon"><i class="fas fa-gem"></i></div>
         <h2>Premium</h2>
         <h3>199,000 VND</h3>
         <p class="text-muted">35 bài tuyển dụng cho doanh nghiệp cần mở nhiều vị trí cùng lúc.</p>
-        <button type="submit" class="btn btn-primary w-100">Nạp gói Premium</button>
+        <button type="submit" disabled="@(ViewBag.PaymentReady != true)" class="btn btn-primary w-100">Nạp gói Premium</button>
     </form>
 </div>

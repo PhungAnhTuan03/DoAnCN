@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -35,10 +36,6 @@ namespace WebTimViecThongMinh.Controllers
             try
             {
                 var jobs = await _postJob.GetAllJobAPIAsync();
-                if (jobs == null || !jobs.Any())
-                {
-                    return NotFound();
-                }
                 return Ok(jobs);
             }
             catch (Exception ex) when (IsDatabaseUnavailable(ex))
@@ -52,21 +49,16 @@ namespace WebTimViecThongMinh.Controllers
 
 
         // GET: api/Jobs/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<PostJob>> GetJob(int id)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<PostJobDto>> GetJob(int id)
         {
-            var job = await _postJob.GetByIdAsync(id);
-
-            if (job == null)
-            {
-                return BadRequest();
-            }
-
-            return job;
+            var job = await _postJob.GetJobAPIAsync(id);
+            return job == null ? NotFound() : Ok(job);
         }
 
 
         // GET: api/Jobs/MonthlyStats
+        [Authorize(Roles = SD.Role_Admin)]
         [HttpGet("MonthlyStats")]
         public async Task<ActionResult<IEnumerable<int>>> GetJobStatsByMonth()
         {
@@ -101,6 +93,7 @@ namespace WebTimViecThongMinh.Controllers
 
 
         // GET: api/Jobs/MonthlyStatsCompany
+        [Authorize(Roles = SD.Role_Company)]
         [HttpGet("MonthlyStatsCompany")]
         public async Task<ActionResult<IEnumerable<int>>> GetJobStatsByMonthCompany()
         {
@@ -137,6 +130,7 @@ namespace WebTimViecThongMinh.Controllers
         }
 
         // GET: api/Jobs/MonthlyDeposits
+        [Authorize(Roles = SD.Role_Admin)]
         [HttpGet("MonthlyDeposits")]
         public async Task<ActionResult<IEnumerable<int>>> GetMonthlyDeposits()
         {
@@ -162,6 +156,7 @@ namespace WebTimViecThongMinh.Controllers
             return Ok(monthlyAmounts);
         }
         // GET: api/Jobs/MonthlyDepositsCompany
+        [Authorize(Roles = SD.Role_Company)]
         [HttpGet("MonthlyDepositsCompany")]
         public async Task<ActionResult<IEnumerable<int>>> GetMonthlyDepositsCompany()
         {

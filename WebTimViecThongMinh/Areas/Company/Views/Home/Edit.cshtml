@@ -36,6 +36,7 @@
                 <select asp-for="employmentType" class="form-control">
                     <option value="Full-Time">Full-Time</option>
                     <option value="Part-Time">Part-Time</option>
+                    <option value="Intern">Intern (Thực tập sinh)</option>
                 </select>
                 <span asp-validation-for="employmentType" class="text-danger"></span>
             </div>
@@ -65,7 +66,7 @@
             </div>
             <div class="form-group">
                 <label asp-for="apply_date" class="control-label"><i class="fas fa-calendar"></i> Hạn nộp hồ sơ</label>
-                <input asp-for="apply_date" class="form-control datepicker" asp-format="{0:dd/MM/yy}" required />
+                <input asp-for="apply_date" type="date" class="form-control" asp-format="{0:yyyy-MM-dd}" required />
                 <span asp-validation-for="apply_date" class="text-danger"></span>
             </div>
             <div class="form-group">

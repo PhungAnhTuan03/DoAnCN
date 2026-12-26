@@ -9,15 +9,16 @@
     <div class="container">
         <div class="mochi-panel p-4 p-lg-5 mb-4">
             <div class="mochi-job-top align-items-center">
-                <img class="mochi-company-logo" src="@(string.IsNullOrWhiteSpace(Model.applicationUser?.image_url) ? "/img/hih.png" : Model.applicationUser.image_url)" alt="@Model.applicationUser?.company_name">
+                <partial name="_CompanyLogo" model="(Model.applicationUser?.company_name, Model.applicationUser?.image_url)" />
                 <div>
                     <div class="mochi-badge"><i class="fas fa-briefcase"></i> Chi tiết công việc</div>
                     <h1 class="mt-3 mb-2">@Model.job_name</h1>
+                    <partial name="_JobStatus" model="Model.Availability" />
                     <div class="mochi-meta">
                         <span><i class="fa fa-building text-primary me-1"></i>@Model.applicationUser?.company_name</span>
-                        <span><i class="fa fa-map-marker-alt text-primary me-1"></i>@Model.job_Location?.province_name</span>
+                        <span><i class="fa fa-map-marker-alt text-primary me-1"></i>@(Model.job_Location?.province_name ?? "Chưa cập nhật địa điểm")</span>
                         <span><i class="far fa-clock text-primary me-1"></i>@Model.employmentType</span>
-                        <span><i class="fas fa-user-tie text-primary me-1"></i>@Model.experience?.experience_name</span>
+                        <span><i class="fas fa-user-tie text-primary me-1"></i>@(Model.experience?.experience_name ?? "Chưa cập nhật kinh nghiệm")</span>
                         <span><i class="far fa-money-bill-alt text-primary me-1"></i>@string.Format("{0} - {1} triệu", Model.salary_min, Model.salary_max)</span>
                     </div>
                 </div>
@@ -27,16 +28,16 @@
         <div class="mochi-detail-shell">
             <section class="mochi-card p-4">
                 <h3>Mô tả công việc</h3>
-                <p class="text-muted">@Model.job_description</p>
+                <p class="text-muted job-message">@(string.IsNullOrWhiteSpace(Model.job_description) ? "Chưa cập nhật" : Model.job_description)</p>
 
                 <h3 class="mt-4">Yêu cầu ứng viên</h3>
-                <p class="text-muted">@Model.required_skill</p>
+                <p class="text-muted job-message">@(string.IsNullOrWhiteSpace(Model.required_skill) ? "Chưa cập nhật" : Model.required_skill)</p>
 
                 <h3 class="mt-4">Quyền lợi</h3>
-                <p class="text-muted">@Model.benefit</p>
+                <p class="text-muted job-message">@(string.IsNullOrWhiteSpace(Model.benefit) ? "Chưa cập nhật" : Model.benefit)</p>
 
                 <h3 class="mt-4">Địa chỉ làm việc</h3>
-                <p class="text-muted">@Model.detail_location</p>
+                <p class="text-muted job-message">@(string.IsNullOrWhiteSpace(Model.detail_location) ? "Chưa cập nhật" : Model.detail_location)</p>
 
                 @if (ViewBag.imagesUrls != null && ViewBag.imagesUrls.Count > 0)
                 {
@@ -57,13 +58,24 @@
                 <div class="mochi-info-list">
                     <div class="mochi-info-row"><i class="far fa-calendar-alt text-primary"></i><span>Đăng ngày: @string.Format("{0:dd/MM/yyyy}", Model.create_at)</span></div>
                     <div class="mochi-info-row"><i class="fas fa-briefcase text-primary"></i><span>@Model.job_name</span></div>
-                    <div class="mochi-info-row"><i class="fas fa-user-tie text-primary"></i><span>@Model.experience?.experience_name</span></div>
+                    <div class="mochi-info-row"><i class="fas fa-user-tie text-primary"></i><span>@(Model.experience?.experience_name ?? "Chưa cập nhật kinh nghiệm")</span></div>
                     <div class="mochi-info-row"><i class="far fa-clock text-primary"></i><span>@Model.employmentType</span></div>
                     <div class="mochi-info-row"><i class="far fa-money-bill-alt text-primary"></i><span>@string.Format("{0} - {1} triệu", Model.salary_min, Model.salary_max)</span></div>
-                    <div class="mochi-info-row"><i class="fa fa-map-marker-alt text-primary"></i><span>@Model.job_Location?.province_name</span></div>
+                    <div class="mochi-info-row"><i class="fa fa-map-marker-alt text-primary"></i><span>@(Model.job_Location?.province_name ?? "Chưa cập nhật địa điểm")</span></div>
                     <div class="mochi-info-row"><i class="far fa-calendar-check text-primary"></i><span>Hạn nộp: @string.Format("{0:dd/MM/yyyy}", Model.apply_date)</span></div>
                 </div>
-                <a class="btn btn-primary w-100 mt-4" href="/User/Home/Apply_job/@Model.Id">Ứng tuyển ngay</a>
+                @if (Model.AcceptsApplications)
+                {
+                    <a class="btn btn-primary w-100 mt-4" href="/User/Home/Apply_job/@Model.Id">Ứng tuyển ngay</a>
+                }
+                else
+                {
+                    <div class="mochi-alert mt-4">@(Model.Availability.Expired ? "Đã hết hạn nộp hồ sơ cho vị trí này." : "Tin đã ngừng nhận hồ sơ.")</div>
+                }
+                @if (Model.AcceptsApplications)
+                {
+                    <label class="compare-pick mt-3" hidden><input type="checkbox" data-compare="@Model.Id" data-title="@Model.job_name"> So sánh vị trí này</label>
+                }
                 <a class="btn mochi-btn-soft w-100 mt-2" href="/Home/DetailsCompany/@Model.applicationUserId">Xem công ty</a>
             </aside>
         </div>
@@ -78,19 +90,14 @@
                 <div class="mochi-job-grid">
                     @foreach (var job in relatedJobs.Take(3))
                     {
-                        <article class="mochi-job-card job-item">
-                            <div class="mochi-job-top">
-                                <img class="mochi-job-logo" src="@(string.IsNullOrWhiteSpace(job.applicationUser?.image_url) ? "/img/hih.png" : job.applicationUser.image_url)" alt="@job.applicationUser?.company_name">
-                                <div>
-                                    <a class="mochi-job-title" href="/Home/Details/@job.Id"><h5>@job.job_name</h5></a>
-                                    <div class="mochi-meta">
-                                        <span>@job.applicationUser?.company_name</span>
-                                        <span>@job.job_Location?.province_name</span>
-                                        <span>@job.salary_min - @job.salary_max triệu</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
+                        var reasons = new List<string>();
+                        if (Model.majorId != null && job.majorId == Model.majorId) reasons.Add("Cùng chuyên ngành");
+                        if (Model.job_LocationId != null && job.job_LocationId == Model.job_LocationId) reasons.Add("Cùng khu vực");
+                        if (Model.employmentType != null && job.employmentType == Model.employmentType) reasons.Add("Cùng hình thức");
+                        <div class="related-opening">
+                            <p>@string.Join(" · ", reasons)</p>
+                            <partial name="_JobCard" model="job" />
+                        </div>
                     }
                 </div>
             </div>

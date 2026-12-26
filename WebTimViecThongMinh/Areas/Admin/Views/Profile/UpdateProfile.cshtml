@@ -16,7 +16,7 @@
 <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data" class="mochi-form-grid">
     <input type="hidden" asp-for="Id" />
     <div class="mochi-form-card mochi-card">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div asp-validation-summary="All" class="text-danger"></div>
         <div class="row g-3">
             <div class="col-md-6">
                 <label asp-for="fullname">Họ tên</label>

@@ -1,7 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <DefaultItemExcludes>$(DefaultItemExcludes);App_Data/**;wwwroot/cv/**</DefaultItemExcludes>
+    <UserSecretsId>f18d66c3-2585-4c37-843f-76e7b0a3694a</UserSecretsId>
+    <!-- Folder View and direct launches may skip launchSettings.json. -->
+    <RollForward Condition="'$(Configuration)' == 'Debug'">Major</RollForward>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>

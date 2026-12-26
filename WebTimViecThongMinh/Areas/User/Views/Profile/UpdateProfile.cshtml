@@ -34,7 +34,7 @@
                     <h6 class="mb-0">Email</h6>
                 </div>
                 <div class="col-sm-9 text-secondary">
-                    <input asp-for="Email" class="form-control" />
+                    <input asp-for="Email" class="form-control" readonly />
                     <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
             </div>
@@ -72,7 +72,7 @@
             <div class="form-group">
                 <label asp-for="@Model.image_url">Avatar</label>
                 <input type="file" asp-for="@Model.image_url" class="form-control" id="imageInput" accept="image/*" />
-                <img src="@Model.image_url" alt="Avartar" style="max-width:200px;" id="previewImage" />
+                <img src="@(Model.image_url ?? "/img/hih.png")" alt="Avartar" style="max-width:200px;" id="previewImage" />
                 <span asp-validation-for="@Model.image_url" class="text-danger"></span>
             </div>
             <hr>

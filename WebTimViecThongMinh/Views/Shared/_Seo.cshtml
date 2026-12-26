@@ -1,0 +1,50 @@
+@model object
+@using System.Text.Json
+@inject WebTimViecThongMinh.Services.SearchMetadata Seo
+@{
+    var route = ViewContext.RouteData.Values;
+    var action = route["action"]?.ToString();
+    var origin = Seo.Origin(Context.Request);
+    var isPublic = string.IsNullOrEmpty(route["area"]?.ToString()) && route["controller"]?.ToString() == "Home";
+    var page = Model as PaginatedList<PostJob>;
+    var number = page?.PageIndex ?? 1;
+    var suffix = number > 1 ? $" · Trang {number}" : "";
+    var title = $"{ViewData["Title"]}{suffix} · KingJob";
+    var description = ViewData["Description"]?.ToString() ?? "Tìm việc làm theo kỹ năng, địa điểm và mức lương. So sánh tin, đối chiếu CV và theo dõi phản hồi nhà tuyển dụng trên KingJob.";
+    var job = Model as PostJob;
+    bool index = isPublic && origin != null && action is not ("Compare" or "SearchJobs") &&
+        ViewData["HasSearch"] is not true && ViewData["DatabaseError"] == null && job?.AcceptsApplications != false;
+    var path = action switch {
+        "Index" => "/", "Details" => $"/Home/Details/{job?.Id}",
+        "DetailsCompany" => $"/Home/DetailsCompany/{(Model as ApplicationUser)?.Id}",
+        _ => "/Home/" + action
+    };
+    var canonical = origin + path + (number > 1 ? $"?pageNumber={number}" : "");
+    string? schema = null;
+    if (index && job != null) schema = Seo.JobJson(job, canonical);
+    else if (index && action == "Index" && number == 1)
+        schema = JsonSerializer.Serialize(new Dictionary<string,string> {
+            ["@context"] = "https://schema.org", ["@type"] = "WebSite", ["name"] = "KingJob",
+            ["url"] = canonical, ["inLanguage"] = "vi-VN"
+        });
+}
+<title>@title</title>
+<meta name="description" content="@description">
+@if (!index)
+{
+    <meta name="robots" content="noindex,follow">
+}
+else
+{
+    <link rel="canonical" href="@canonical">
+    <meta property="og:title" content="@title">
+    <meta property="og:description" content="@description">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="@canonical">
+    <meta property="og:site_name" content="KingJob">
+    <meta property="og:locale" content="vi_VN">
+    @if (schema != null)
+    {
+        <script type="application/ld+json">@Html.Raw(schema)</script>
+    }
+}

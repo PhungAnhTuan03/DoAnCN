@@ -28,7 +28,7 @@ namespace WebTimViecThongMinh.Repositories
             }
         }
 
-        public async Task<ApplicationUser> GetByIdAsync(string id)
+        public async Task<ApplicationUser?> GetByIdAsync(string id)
         {
             return await _userManager.FindByIdAsync(id);
         }

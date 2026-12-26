@@ -45,6 +45,7 @@
                         </td>
                         <td data-label="Ngày ứng tuyển">@string.Format("{0:dd/MM/yyyy}", job.create_at)</td>
                         <td data-label="Trạng thái">
+                            <div class="stage-label">@job.Stage.Label()</div>
                             @if (string.IsNullOrWhiteSpace(job.Feedback))
                             {
                                 <span class="mochi-status waiting"><i class="fas fa-clock"></i>Chờ phản hồi</span>

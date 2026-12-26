@@ -5,7 +5,7 @@
 namespace WebTimViecThongMinh.Migrations
 {
     /// <inheritdoc />
-    public partial class newwww : Migration
+    public partial class NewWww : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

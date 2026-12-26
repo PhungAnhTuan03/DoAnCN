@@ -305,6 +305,13 @@ namespace WebTimViecThongMinh.Migrations
                     b.Property<string>("FullName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("InterviewAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Stage")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
                     b.Property<string>("applicationUserId")
                         .HasColumnType("nvarchar(450)");
 
@@ -402,6 +409,43 @@ namespace WebTimViecThongMinh.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("experience");
+                });
+
+            modelBuilder.Entity("WebTimViecThongMinh.Models.HiringNotice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("Stage")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.HasIndex("Recipient", "Id");
+
+                    b.ToTable("HiringNotices");
                 });
 
             modelBuilder.Entity("WebTimViecThongMinh.Models.JobLocation", b =>
@@ -764,6 +808,17 @@ namespace WebTimViecThongMinh.Migrations
                     b.Navigation("applicationUser");
 
                     b.Navigation("university");
+                });
+
+            modelBuilder.Entity("WebTimViecThongMinh.Models.HiringNotice", b =>
+                {
+                    b.HasOne("WebTimViecThongMinh.Models.ApplyJob", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
                 });
 
             modelBuilder.Entity("WebTimViecThongMinh.Models.PostJob", b =>

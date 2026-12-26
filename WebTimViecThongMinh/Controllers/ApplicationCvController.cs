@@ -9,7 +9,7 @@ namespace WebTimViecThongMinh.Controllers;
 
 [Authorize(Roles = SD.Role_User + "," + SD.Role_Company)]
 public class ApplicationCvController(IApplyJobRepository applications, UserManager<ApplicationUser> users,
-    CvStorage storage) : Controller
+    CvStorage storage, HiringUpdates updates) : Controller
 {
     [HttpGet("/applications/{id:int}/cv")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -25,6 +25,8 @@ public class ApplicationCvController(IApplyJobRepository applications, UserManag
 
         var path = storage.Find(job.url_cv);
         if (path == null) return NotFound();
+        if (employer && job.Stage == HiringStage.Submitted)
+            await updates.AdvanceAsync(job, HiringStage.Viewed);
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         return PhysicalFile(path, "application/pdf", enableRangeProcessing: true);
     }

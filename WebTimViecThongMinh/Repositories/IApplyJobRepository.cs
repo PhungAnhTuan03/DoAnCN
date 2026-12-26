@@ -5,7 +5,7 @@ namespace WebTimViecThongMinh.Repositories
     public interface IApplyJobRepository
     {
         Task<IEnumerable<ApplyJob>> GetAllAsync();
-        Task<ApplyJob> GetByIdAsync(int id);
+        Task<ApplyJob?> GetByIdAsync(int id);
         Task<int> CountAllJobSeekerByIdCompany(string id);
         Task<int> CountAllJobSeekerByIdAdmin();
         Task<int> CountAllunapprovedByIdCompany(string idCompany);

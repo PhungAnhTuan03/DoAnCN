@@ -23,6 +23,7 @@
         <link href="~/css/checkout/style.css" rel="stylesheet" />
     }
     @RenderSection("Styles", required: false)
+    <link rel="stylesheet" href="~/css/hiring.css" asp-append-version="true">
 </head>
 <body class="mochi-theme">
     <div class="mochi-bg">
@@ -37,6 +38,7 @@
                 <span class="mochi-blob"></span>
                 Company KingJob
             </a>
+            <partial name="_Inbox" />
             <button aria-label="Mở menu" class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mochiCompanyNav">
                 <span aria-hidden="true" class="job-menu-icon"></span>
             </button>

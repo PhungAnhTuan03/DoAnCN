@@ -1,6 +1,7 @@
 @model WebTimViecThongMinh.Models.PostJob
 @{
-    ViewData["Title"] = "Thông tin công việc";
+    ViewData["Title"] = $"{Model.job_name} tại {Model.applicationUser?.company_name}";
+    ViewData["Description"] = $"Tuyển {Model.job_name} tại {Model.applicationUser?.company_name}, {Model.job_Location?.province_name}. Xem yêu cầu, quyền lợi và hạn nộp hồ sơ trên KingJob.";
     Layout = "~/Views/Shared/_Layout.cshtml";
     var relatedJobs = ViewBag.listRelatedJobs as List<PostJob>;
 }

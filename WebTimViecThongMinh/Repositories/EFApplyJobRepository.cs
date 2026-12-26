@@ -43,7 +43,7 @@ namespace WebTimViecThongMinh.Repositories
             var applicationDbContext = await _context.apply_Jobs
                 .AsNoTracking()
                 .Include(b => b.post_Job)
-                    .ThenInclude(p => p.applicationUser)
+                    .ThenInclude(p => p!.applicationUser)
                 .Include(b => b.applicationUser)
                 .Where(b => b.application_userId == id)
                 .OrderByDescending(b => b.create_at)
@@ -53,11 +53,11 @@ namespace WebTimViecThongMinh.Repositories
         }
 
 
-        public async Task<ApplyJob> GetByIdAsync(int id)
+        public async Task<ApplyJob?> GetByIdAsync(int id)
         {
             return await _context.apply_Jobs
                 .Include(b => b.post_Job)
-                    .ThenInclude(p => p.applicationUser)
+                    .ThenInclude(p => p!.applicationUser)
                 .Include(b => b.applicationUser)
                 .FirstOrDefaultAsync(b => b.Id == id);
         }

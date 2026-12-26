@@ -3,8 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] · KingJob</title>
-    <meta name="description" content="Tìm công việc theo kỹ năng, địa điểm và mức lương. Nộp CV và theo dõi phản hồi từ nhà tuyển dụng trên KingJob.">
+    @await Html.PartialAsync("_Seo", (object?)Model)
     <link href="~/img/kingjob.svg" rel="icon" type="image/svg+xml">
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +21,11 @@
     <!-- Template Stylesheet -->
     <link href="~/css/style.css" rel="stylesheet">
     <link href="~/css/mochi-job.css" asp-append-version="true" rel="stylesheet">
+    @if (ViewContext.RouteData.Values["action"]?.ToString() == "Index" && string.IsNullOrEmpty(ViewContext.RouteData.Values["area"]?.ToString()))
+    {
+        <link rel="stylesheet" href="~/css/career.css" asp-append-version="true">
+    }
+    <link rel="stylesheet" href="~/css/hiring.css" asp-append-version="true">
 </head>
 <body class="mochi-theme public-site">
     <div class="mochi-bg">
@@ -58,6 +62,7 @@
                     }
                 </div>
             </div>
+            <partial name="_Inbox" />
             <partial name="_LoginPartial" />
         </nav>
         <!-- Navbar End -->

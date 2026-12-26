@@ -6,7 +6,7 @@ namespace WebTimViecThongMinh.Repositories
     {
         Task<IEnumerable<Education>> GetAllAsync();
         Task<IEnumerable<Education>> GetByIdUserAsync(string id);
-        Task<Education> GetByIdAsync(int id);
+        Task<Education?> GetByIdAsync(int id);
         Task AddAsync(Education education);
         Task UpdateAsync(Education education);
         Task DeleteAsync(int id);

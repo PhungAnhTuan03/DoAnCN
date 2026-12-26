@@ -11,15 +11,15 @@ namespace WebTimViecThongMinh.Dto
         public string? max_salary { get; set; }
         public DateTime? created_at { get; set; }
         public string? companyId { get; set; }
-        public string required_skill { get; set; }
-        public string detail_location { get; set; }
-        public string employmentType { get; set; }
-        public string Description { get; set; }
-        public string benefit { get; set; }
-        public string image_Url { get; set; }
+        public required string required_skill { get; set; }
+        public required string detail_location { get; set; }
+        public required string employmentType { get; set; }
+        public required string Description { get; set; }
+        public required string benefit { get; set; }
+        public required string image_Url { get; set; }
 
         // Add this property to hold the image URLs
-        public List<string> urlImages { get; set; } // List of image URLs
+        public required List<string> urlImages { get; set; } // List of image URLs
     }
 }
 

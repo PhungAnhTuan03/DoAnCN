@@ -28,11 +28,12 @@ const register = '/Identity/Account/Register'
 const creds = name => ({'Input.Email': name+'@example.invalid','Input.Password': password})
 function browser() {
     const cookies = new Map()
-    return async function request(path, data, status = 200) {
+    return async function request(path, data, status = 200, method = data ? 'POST' : 'GET') {
+        const json = method === 'POST' && path === '/api/saved-jobs'
         const res = await fetch(base+path, {
-            method:data?'POST':'GET', redirect:'manual',
-            body:data instanceof FormData?data:data?new URLSearchParams(data):undefined,
-            headers:{cookie:[...cookies.values()].join('; ')}
+            method, redirect:'manual',
+            body:json?JSON.stringify(data):data instanceof FormData?data:data?new URLSearchParams(data):undefined,
+            headers:{cookie:[...cookies.values()].join('; '), ...(json?{'Content-Type':'application/json'}:{})}
         })
         for(const c of res.headers.getSetCookie()) cookies.set(c.split('=')[0], c.split(';')[0])
         const bytes=Buffer.from(await res.arrayBuffer()), html=bytes.toString()
@@ -121,6 +122,15 @@ async function runTests() {
     const id=name=>sql("SELECT Id FROM AspNetUsers WHERE Email='"+name+"@example.invalid'")
     const managerId=id('manager'), candidateId=id('candidate'), companyId=id('employer')
     if (freePosting) {
+        if (!process.argv.includes('--browser')) {
+            const visitor=browser()
+            await form(visitor,login,login,{...creds('candidate'),'Input.Password':'wrong'},200)
+            await visitor('/User/Profile',null,302)
+            const session=await signIn('another')
+            await form(session,'/','/Identity/Account/Logout?returnUrl=%2F',{})
+            await session('/User/Profile',null,302)
+            console.log('PASS wrong password and sign-out')
+        }
         const page='/Company/Home/CreatePostJob', action='/Company/Home/Create'
         const noQuotaText=/lượt đăng|hết lượt|nạp tiền|nạp thêm|MonthlyDeposits|\/Company\/Payment/i
         const balance=()=>Number(sql("SELECT PostCount FROM AspNetUsers WHERE Id='"+companyId+"'"))
@@ -150,18 +160,22 @@ async function runTests() {
             return testBrowser({sql,base,password,companyId})
         }
         await recruitmentTest({company,user,other:await signIn('second'),stranger:await signIn('another'),guest:browser(),sql,form})
-        return
+        const {testFeatures}=await import('./Features.mjs')
+        await testFeatures({guest:browser(),admin,user,company,other:await signIn('second'),stranger:await signIn('another'),candidateId,companyId,sql,form})
     }
     for(const p of ['/Admin','/Admin/Home/ListUser','/Admin/Home/ListCompany','/Admin/Home/ViewPost',
         '/Admin/Home/DetailsUser/'+candidateId,'/Admin/Home/DetailsCompany/'+companyId,
-        '/Admin/Profile','/Admin/Profile/UpdateProfile','/api/Jobs/MonthlyStats','/api/Jobs/MonthlyDeposits']) {
+        '/Admin/Profile','/Admin/Profile/UpdateProfile','/api/Jobs/MonthlyStats']) {
         await admin(p)
     }
     await admin('/Admin/Home/ThongKe',null,302)
     await company('/Company/Home')
-    await company(purchase)
-    await company('/Company/Payment/ListHistoryPayment')
-    console.log('PASS Admin pages, dashboard APIs, company purchase and history')
+    if (!freePosting) {
+        await admin('/api/Jobs/MonthlyDeposits')
+        await company(purchase)
+        await company('/Company/Payment/ListHistoryPayment')
+    }
+    console.log('PASS Admin pages and dashboard')
     const profile='/Admin/Profile/UpdateProfile'
     const update=await form(admin,profile,profile,{Id:managerId,fullname:'Test Admin',Email:'manager@example.invalid',mobile_no:'0900000000'},0)
     const pay = async (amount,status=302)=>form(company,purchase,'/Company/Payment/CreatePaymentUrlVnpay',
@@ -169,10 +183,10 @@ async function runTests() {
     assert.equal(update.status,302)
     assert.equal(sql("SELECT fullname FROM AspNetUsers WHERE Email='manager@example.invalid'"),'Test Admin')
     await user('/Admin/Home/ListUser',null,302)
-    await company('/api/Jobs/MonthlyDeposits',null,403)
+    await company('/api/Jobs/MonthlyStats',null,403)
     for(const [role, target, session, page] of [
         ['User',candidateId,user,'/User/Profile'],
-        ['Company',id('second'),await signIn('second'),purchase]
+        ['Company',id('second'),await signIn('second'),'/Company/Home']
     ]) {
         const list='/Admin/Home/List'+role
         const change=active=>form(admin,list,'/Admin/Home/SetActive',{id:target,role,active})
@@ -183,6 +197,7 @@ async function runTests() {
         await (await signIn(role==='User'?'candidate':'second'))(page)
     }
     console.log('PASS Admin profile, area permissions, locks, logout and reactivation')
+    if (freePosting) return
     await pay(70000,400)
     assert.match((await company(callback)).html,/data-payment-state="invalid"/)
     const order = async amount=>{
@@ -299,10 +314,13 @@ async function runTests() {
 }
 try {
     await runTests()
+    if (freePosting) assert.deepEqual(errors.match(/^(?:warn|fail|crit):.*$/gm) ?? [], [])
 } catch(e) {
     console.error(errors.split(/\r?\n/).filter(s=>s.includes('Exception:')).map(s=>s.slice(0,160)).slice(-3))
     throw e
 } finally {
+    const diagnostics = errors.split(/\r?\n/).filter(line => /^(warn|fail|crit):/.test(line))
+    if (diagnostics.length) console.warn('Server diagnostics', [...new Set(diagnostics)])
     queryStub?.close()
     if(server.exitCode===null) {
         const done=once(server,'exit')

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
+using WebTimViecThongMinh.Services;
 using WebTimViecThongMinh.Repositories;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
@@ -46,97 +47,40 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             return View(find_company);
         }
 
-        // POST: Company/Home/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateProfile(string id, [Bind("company_name, address, introduce_company, position_title, mobile_no, fullname,contact_no, Email, website, category")] ApplicationUser company, IFormFile image_url)
+        public async Task<IActionResult> UpdateProfile(string id, [Bind("company_name,address,introduce_company,position_title,mobile_no,fullname,contact_no,Email,website,category")] ApplicationUser input, IFormFile? image_url)
         {
-            var find_company = await _userManager.GetUserAsync(User);
+            var profile = await _userManager.GetUserAsync(User);
+            if (profile == null || id != profile.Id) return NotFound();
 
-            if (find_company != null && id != find_company.Id)
+            if (string.IsNullOrWhiteSpace(input.Email) ||
+                !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(input.Email))
+                ModelState.AddModelError("Email", "Email không hợp lệ.");
+            await ProfileImage.UpdateAsync(profile, image_url, ModelState);
+            if (!ModelState.IsValid) return View(profile);
+
+            profile.company_name = input.company_name;
+            profile.address = input.address;
+            profile.introduce_company = input.introduce_company;
+            profile.position_title = input.position_title;
+            profile.mobile_no = input.mobile_no;
+            profile.fullname = input.fullname;
+            profile.contact_no = input.contact_no;
+            if (!string.Equals(profile.Email, input.Email, StringComparison.OrdinalIgnoreCase))
+                profile.EmailConfirmed = false;
+            profile.UserName = profile.Email = input.Email!.Trim();
+            profile.website = input.website;
+            profile.category = input.category;
+            profile.update_at = DateTime.Now;
+            var result = await _userManager.UpdateAsync(profile);
+            if (!result.Succeeded)
             {
-                return NotFound();
+                foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+                return View(profile);
             }
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    if (ModelState.IsValid)
-                    {
-                        if (company != null && find_company != null)
-                        {
-                            if (image_url != null && IsImageFile(image_url) && IsFileSizeValid(image_url))
-                            {
-                                // Lưu hình ảnh đại diện
-                                find_company.image_url = await SaveImage(image_url);
-                                var locations = await _locationRepository.GetAllAsync();
-                                ViewBag.Locations = new SelectList(locations, "Id", "province_name");
-                            }
-                            else
-                            {
-                                ModelState.AddModelError("ImageUrl", "Vui lòng chọn một tệp hình ảnh hợp lệ và có kích thước nhỏ hơn 5MB.");
-                            }
-                            find_company.company_name = company.company_name;
-                            find_company.address = company.address;
-                            find_company.position_title = company.position_title;
-                            find_company.mobile_no = company.mobile_no;
-                            find_company.fullname = company.fullname;
-                            find_company.contact_no = company.contact_no;
-                            find_company.Email = company.Email;
-                            find_company.is_active = 1;
-                            find_company.update_at = DateTime.Now;
-                            find_company.website = company.website;
-                            find_company.introduce_company = company.introduce_company;
-                            find_company.category = company.category;
-                            await _userManager.UpdateAsync(find_company);
-                        }
-                    }
-                }
-                catch
-                {
-                    return NotFound();
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(find_company);
+            return RedirectToAction(nameof(Index));
         }
 
-        private bool IsImageFile(IFormFile file)
-        {
-            // Kiểm tra phần mở rộng của file có phải là ảnh hay không
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-            return allowedExtensions.Contains(fileExtension);
-        }
-
-        //Hàm lưu ảnh
-        private async Task<string> SaveImage(IFormFile image)
-        {
-            try
-            {
-                //đảm bảo tên ảnh là duy nhất khi up
-                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(image.FileName);
-                var savePath = Path.Combine("wwwroot/img", fileName); // Thay đổi đường dẫn theo cấu hình của bạn
-                using (var fileStream = new FileStream(savePath, FileMode.Create))
-                {
-                    await image.CopyToAsync(fileStream);
-                }
-                return "/img/" + fileName;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-                return null;
-            }
-        }
-
-        private bool IsFileSizeValid(IFormFile file)
-        {
-            // Kiểm tra kích thước file không vượt quá 10MB
-            var maxSize = 10 * 1024 * 1024; // 10MB
-            return file.Length <= maxSize;
-        }
     }
 }

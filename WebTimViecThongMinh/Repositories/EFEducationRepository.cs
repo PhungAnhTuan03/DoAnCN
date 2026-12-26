@@ -14,23 +14,20 @@ namespace WebTimViecThongMinh.Repositories
         }
         public async Task<IEnumerable<Education>> GetAllAsync()
         {
-            //bao gồm danh mục, nếu không có sẽ ko ra danh mục
-            var applicationDbContext = await _context.educations
+            return await _context.educations
                 .Include(b => b.Major)
                 .Include(b => b.university)
                 .Include(b => b.applicationUser)
                 .ToListAsync();
 
-            return await _context.educations.ToListAsync();
         }
-        public async Task<Education> GetByIdAsync(int id)
+        public async Task<Education?> GetByIdAsync(int id)
         {
-            var applicationDbContext = await _context.educations
+            return await _context.educations
                 .Include(b => b.Major)
                 .Include(b => b.university)
                 .Include(b => b.applicationUser)
-                .ToListAsync();
-            return await _context.educations.FindAsync(id);
+                .FirstOrDefaultAsync(b => b.Id == id);
         }
 
 
@@ -40,7 +37,7 @@ namespace WebTimViecThongMinh.Repositories
                 .Include(b => b.Major)
                 .Include(b => b.university)
                 .Include(b => b.applicationUser)
-                .Where(b => b.applicationUser.Id == id)
+                .Where(b => b.applicationUserId == id)
                 .ToListAsync();
 
             return educations;
@@ -60,9 +57,10 @@ namespace WebTimViecThongMinh.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task? DeleteAsync(int id)
+        public async Task DeleteAsync(int id)
         {
             var education = await _context.educations.FindAsync(id);
+            if (education == null) return;
             _context.educations.Remove(education);
             await _context.SaveChangesAsync();
         }

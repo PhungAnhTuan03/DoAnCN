@@ -13,7 +13,7 @@ namespace WebTimViecThongMinh.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20240427223953_addidentity")]
-    partial class addidentity
+    partial class AddIdentity
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

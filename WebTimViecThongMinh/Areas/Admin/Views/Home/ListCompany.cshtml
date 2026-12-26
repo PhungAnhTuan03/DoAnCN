@@ -15,7 +15,7 @@
 
 <div class="mochi-data-card mochi-card">
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle job-table">
             <thead>
                 <tr>
                     <th>Công ty</th>
@@ -31,7 +31,7 @@
                 @foreach (var user in Model)
                 {
                     <tr>
-                        <td>
+                        <td data-label="Công ty">
                             <div class="mochi-row-main">
                                 <img class="mochi-row-avatar" src="@(string.IsNullOrWhiteSpace(user.image_url) ? "/img/hih.png" : user.image_url)" alt="@user.company_name">
                                 <div>
@@ -40,11 +40,11 @@
                                 </div>
                             </div>
                         </td>
-                        <td>@user.fullname</td>
-                        <td>@user.Email</td>
-                        <td>@user.mobile_no</td>
-                        <td>@string.Format("{0:dd/MM/yyyy}", user.create_at)</td>
-                        <td>
+                        <td data-label="Người đại diện">@user.fullname</td>
+                        <td data-label="Email">@user.Email</td>
+                        <td data-label="Số điện thoại">@user.mobile_no</td>
+                        <td data-label="Ngày đăng ký">@string.Format("{0:dd/MM/yyyy}", user.create_at)</td>
+                        <td data-label="Trạng thái">
                             @if (user.is_active == 1)
                             {
                                 <span class="mochi-status"><i class="fas fa-check"></i>Đang mở</span>
@@ -54,7 +54,7 @@
                                 <span class="mochi-status waiting"><i class="fas fa-lock"></i>Đã khóa</span>
                             }
                         </td>
-                        <td>
+                        <td data-label="Thao tác">
                             <div class="mochi-action-group">
                                 <form asp-action="SetActive" method="post" class="m-0">
                                     <input type="hidden" name="id" value="@user.Id" />

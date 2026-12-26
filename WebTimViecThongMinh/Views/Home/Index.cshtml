@@ -1,16 +1,19 @@
 @model PaginatedList<PostJob>
 @{
-    ViewData["Title"] = "Tìm việc làm và thực tập";
+    ViewData["Title"] = "Tìm việc làm và thực tập theo kỹ năng tại Việt Nam";
+    ViewData["Description"] = "Khám phá việc làm và cơ hội thực tập tại Việt Nam. So sánh mức lương, chấm thử CV theo yêu cầu từng vị trí và nhận thông báo khi công ty phản hồi.";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<section class="mochi-hero">
+<section class="career-hero" aria-labelledby="career-title">
     <div class="container">
-        <div class="intro-row">
-            <div>
-                <h1>Tìm việc theo <span>kỹ năng của bạn</span></h1>
-                <p>Chọn tối đa 3 vị trí để so sánh lương, yêu cầu và quyền lợi trước khi nộp CV.</p>
-            </div>
-            <img class="intro-art" src="~/img/career.svg" alt="" width="390" height="220">
+        <div class="career-lead">
+            @if (ViewBag.OpenJobs > 0)
+            {
+                <div class="career-live"><span></span> @ViewBag.OpenJobs vị trí đang tuyển tại @ViewBag.Companies công ty</div>
+            }
+            <h1 id="career-title">Tìm việc làm <em>đúng thế mạnh.</em></h1>
+            <p>So sánh mức lương, chấm thử CV theo từng vị trí và nhận thông báo khi nhà tuyển dụng phản hồi.</p>
+            <img src="~/img/saigon.svg" asp-append-version="true" alt="" width="760" height="350" fetchpriority="high">
         </div>
         <partial name="_JobSearch" />
     </div>
@@ -18,6 +21,15 @@
 <div class="container">
     <partial name="_JobResults" model="Model" />
 </div>
+<aside class="container">
+    <div class="career-guide">
+        <div>
+            <h2>Chuẩn bị CV trước khi ứng tuyển</h2>
+            <p>Chọn một tin còn hạn, bấm “Ứng tuyển” rồi chọn PDF và “Chấm thử CV”. Bạn sẽ thấy những kỹ năng đã có và những từ khóa chưa tìm thấy trong hồ sơ.</p>
+        </div>
+        <a href="#cong-cu">Thử với văn bản <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+    </div>
+</aside>
 <section id="cong-cu" class="container py-5">
     <h2>Đối chiếu CV với yêu cầu tuyển dụng</h2>
     <p class="text-muted mb-4">Dán văn bản để tìm từ khóa còn thiếu và luyện phỏng vấn. Kết quả chỉ mang tính tham khảo.</p>

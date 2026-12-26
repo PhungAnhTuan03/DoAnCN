@@ -18,6 +18,23 @@
             </a>
         </div>
 
+        @if (Model != null)
+        {
+            <section class="kj-stage mb-4" data-live-application="@Model.Id">
+                <h2 class="h5">Tiến trình hồ sơ · @Model.Stage.Label()</h2>
+                <ol class="kj-history">
+                    <li>Đã nộp <small>@Model.create_at.ToString("HH:mm dd/MM/yyyy")</small></li>
+                    @foreach (var entry in (IEnumerable<HiringNotice>)ViewBag.History)
+                    {
+                        <li>@entry.Stage?.Label() <small>@entry.CreatedUtc.ToLocalTime().ToString("HH:mm dd/MM/yyyy")</small></li>
+                    }
+                </ol>
+                @if (Model.Stage == HiringStage.Interview)
+                {
+                    <strong>Lịch phỏng vấn lúc @Model.InterviewAt?.ToString("HH:mm dd/MM/yyyy") (giờ Việt Nam)</strong>
+                }
+            </section>
+        }
         <div class="mochi-profile-grid">
             <aside class="mochi-card p-4 text-center">
                 <img class="mochi-profile-photo mb-3" src="@(string.IsNullOrWhiteSpace(infoUser?.image_url) ? "/img/hih.png" : infoUser.image_url)" alt="@Model?.FullName">
@@ -48,7 +65,7 @@
                     <div class="val fw-normal job-message">@(!string.IsNullOrWhiteSpace(Model?.cover_letter) ? Model.cover_letter : "Bạn chưa gửi thư giới thiệu cho hồ sơ này.")</div>
                 </div>
 
-                <div class="mochi-kv">
+                <div class="mochi-kv" data-live-application="@Model?.Id">
                     <div class="key">Phản hồi từ nhà tuyển dụng</div>
                     @if (!string.IsNullOrWhiteSpace(Model?.Feedback))
                     {

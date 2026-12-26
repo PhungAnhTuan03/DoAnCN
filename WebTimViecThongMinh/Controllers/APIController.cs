@@ -73,7 +73,7 @@ namespace WebTimViecThongMinh.Controllers
             var monthlyStats = await _context.post_Jobs
                 .AsNoTracking()
                 .Where(job => job.create_at.HasValue && job.create_at.Value.Year == currentYear)
-                .GroupBy(job => job.create_at.Value.Month)
+                .GroupBy(job => job.create_at!.Value.Month)
                 .Select(group => new
                 {
                     Month = group.Key,
@@ -111,7 +111,7 @@ namespace WebTimViecThongMinh.Controllers
                 .Where(job => job.applicationUserId == find_company.Id
                     && job.create_at.HasValue
                     && job.create_at.Value.Year == currentYear)
-                .GroupBy(job => job.create_at.Value.Month)
+                .GroupBy(job => job.create_at!.Value.Month)
                 .Select(group => new
                 {
                     Month = group.Key,
@@ -138,7 +138,7 @@ namespace WebTimViecThongMinh.Controllers
             var monthlyDeposits = await _context.vnpays
                 .AsNoTracking()
                 .Where(t => t.create_at.HasValue && t.create_at.Value.Year == currentYear)
-                .GroupBy(t => t.create_at.Value.Month)
+                .GroupBy(t => t.create_at!.Value.Month)
                 .Select(group => new
                 {
                     Month = group.Key,
@@ -173,7 +173,7 @@ namespace WebTimViecThongMinh.Controllers
                 .Where(t => t.applicationUserId == find_company.Id
                     && t.create_at.HasValue
                     && t.create_at.Value.Year == currentYear)
-                .GroupBy(t => t.create_at.Value.Month)
+                .GroupBy(t => t.create_at!.Value.Month)
                 .Select(group => new
                 {
                     Month = group.Key,

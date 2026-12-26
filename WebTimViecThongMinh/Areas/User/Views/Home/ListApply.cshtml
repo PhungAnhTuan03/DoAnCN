@@ -34,7 +34,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="text-end">
+                            <div class="text-end" data-live-application="@job.Id">
+                                <div class="stage-label">@job.Stage.Label()</div>
                                 @if (string.IsNullOrWhiteSpace(job.Feedback))
                                 {
                                     <span class="mochi-status waiting"><i class="fas fa-clock"></i>Chờ phản hồi</span>

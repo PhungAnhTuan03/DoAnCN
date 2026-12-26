@@ -56,6 +56,18 @@ namespace WebTimViecThongMinh.Controllers
             {
                 // Tạo danh sách phân trang cho các công việc đã đăng
                 var paginatedPostJobs = await PaginatedList<PostJob>.CreateAsync(query, pageNumber, pageSize);
+                if (ControllerContext.ActionDescriptor.ActionName == nameof(Index))
+                {
+                    var open = await _context.post_Jobs.AsNoTracking()
+                        .Where(j => j.is_active == 1 && j.applicationUserId != null && j.applicationUserId != ""
+                            && (j.apply_date == null || j.apply_date >= DateTime.Today))
+                        .GroupBy(j => 1)
+                        .Select(g => new { Jobs = g.Count(), Companies = g.Select(j => j.applicationUserId).Distinct().Count(),
+                            Interns = g.Count(j => j.employmentType == "Intern") }).SingleOrDefaultAsync();
+                    ViewBag.OpenJobs = open?.Jobs ?? 0;
+                    ViewBag.Companies = open?.Companies ?? 0;
+                    ViewBag.Interns = open?.Interns ?? 0;
+                }
                 ViewBag.Count = paginatedPostJobs.TotalCount;
                 return View(viewName, paginatedPostJobs);
             }

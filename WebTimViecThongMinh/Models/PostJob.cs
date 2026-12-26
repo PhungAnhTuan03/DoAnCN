@@ -30,6 +30,6 @@ namespace WebTimViecThongMinh.Models
         public Experience? experience { get; set; }
         public JobLocation? job_Location { get; set; }
         public List<ApplyJob>? applyJobs { get; set; }
-        public List<PostJobImage>? post_Job_Images { get; set; }
+        public List<PostJobImage> post_Job_Images { get; set; } = [];
     }
 }

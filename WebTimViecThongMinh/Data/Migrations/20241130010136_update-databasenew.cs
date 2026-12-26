@@ -5,7 +5,7 @@
 namespace WebTimViecThongMinh.Migrations
 {
     /// <inheritdoc />
-    public partial class updatedatabasenew : Migration
+    public partial class UpdateDatabaseNew : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

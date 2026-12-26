@@ -3,80 +3,72 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
+@{
+    var user = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
+}
+
 <ul class="navbar-nav account-links">
-    @if (SignInManager.IsSignedIn(User))
+    @if (user != null)
     {
         <li class="nav-item">
-            @if (SignInManager.IsSignedIn(User))
-            {
-                var user = await UserManager.GetUserAsync(User);
-                var avatarUrl = user.image_url; // Thay "ImageUrl" bằng tên trường ảnh trong cơ sở dữ liệu
-                if (avatarUrl == null)
+            @{ var avatarUrl = user.image_url ?? "/img/hih.png"; }
+            <div class="dropdown mochi-nav-dropdown">
+                <a class="nav-link mochi-user-trigger" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span>@(user.fullname ?? user.company_name ?? User.Identity?.Name)</span>
+                    <img class="mochi-avatar" src="@avatarUrl" alt="Avatar">
+                </a>
+                @if (User.IsInRole("User"))
                 {
-                    avatarUrl = "/img/hih.png";
+                    <ul class="dropdown-menu mochi-dropdown-menu" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" asp-area="User" asp-controller="Profile" asp-action="Index" title="Profile"><i class="fas fa-user"></i> Profile</a></li>
+                        <li><a class="dropdown-item" asp-area="User" asp-controller="JobCart" asp-action="Index"><i class="fas fa-bookmark"></i> Công việc đã lưu</a></li>
+                        <li><a class="dropdown-item" asp-area="User" asp-controller="Home" asp-action="ListApply"><i class="fas fa-check-circle"></i> Công việc đã ứng tuyển</a></li>
+                        <li class="dropdown-item">
+                            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                <button type="submit" class="btn btn-warning">Đăng xuất</button>
+                            </form>
+                        </li>
+
+                    </ul>
                 }
-                <div class="dropdown mochi-nav-dropdown">
-                    <a class="nav-link mochi-user-trigger" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span>@(user.fullname ?? user.company_name ?? User.Identity?.Name)</span>
-                        <img class="mochi-avatar" src="@avatarUrl" alt="Avatar">
-                    </a>
-                    @if (User.Identity.IsAuthenticated && User.IsInRole("User"))
-                    {
-                        <ul class="dropdown-menu mochi-dropdown-menu" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" asp-area="User" asp-controller="Profile" asp-action="Index" title="Profile"><i class="fas fa-user"></i> Profile</a></li>
-                            <li><a class="dropdown-item" asp-area="User" asp-controller="JobCart" asp-action="Index"><i class="fas fa-bookmark"></i> Công việc đã lưu</a></li>
-                            <li><a class="dropdown-item" asp-area="User" asp-controller="Home" asp-action="ListApply"><i class="fas fa-check-circle"></i> Công việc đã ứng tuyển</a></li>
-                            <li class="dropdown-item">
-                                <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                                    <button type="submit" class="btn btn-warning">Đăng xuất</button>
-                                </form>
-                            </li>
+                else if (User.IsInRole("Company"))
+                {
+                    <ul class="dropdown-menu mochi-dropdown-menu" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" asp-area="Company" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Trang tuyển dụng</a></li>
+                        <li><a class="dropdown-item" asp-area="Company" asp-controller="Profile" asp-action="Index"><i class="fas fa-building"></i> Profile công ty</a></li>
+                        <li><a class="dropdown-item" asp-area="Company" asp-controller="Home" asp-action="ViewPost"><i class="fas fa-briefcase"></i> Chiến dịch tuyển dụng</a></li>
+                        <li><a class="dropdown-item" asp-area="Company" asp-controller="Home" asp-action="ViewListApplyJob"><i class="fas fa-file-alt"></i> Quản lý CV</a></li>
+                        @if (PaymentUi.Enabled)
+                        {
+                            <li><a class="dropdown-item" asp-area="Company" asp-controller="Payment" asp-action="Purchase"><i class="fas fa-credit-card"></i> Nạp tiền</a></li>
+                            <li><a class="dropdown-item" asp-area="Company" asp-controller="Payment" asp-action="ListHistoryPayment"><i class="fas fa-history"></i> Lịch sử nạp</a></li>
+                        }
+                        <li class="dropdown-item">
+                            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                <button type="submit" class="btn btn-warning">Đăng xuất</button>
+                            </form>
+                        </li>
 
-                        </ul>
-                    }
-                    else if (User.Identity.IsAuthenticated && User.IsInRole("Company"))
-                    {
-                        <ul class="dropdown-menu mochi-dropdown-menu" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" asp-area="Company" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Trang tuyển dụng</a></li>
-                            <li><a class="dropdown-item" asp-area="Company" asp-controller="Profile" asp-action="Index"><i class="fas fa-building"></i> Profile công ty</a></li>
-                            <li><a class="dropdown-item" asp-area="Company" asp-controller="Home" asp-action="ViewPost"><i class="fas fa-briefcase"></i> Chiến dịch tuyển dụng</a></li>
-                            <li><a class="dropdown-item" asp-area="Company" asp-controller="Home" asp-action="ViewListApplyJob"><i class="fas fa-file-alt"></i> Quản lý CV</a></li>
-                            @if (PaymentUi.Enabled)
-                            {
-                                <li><a class="dropdown-item" asp-area="Company" asp-controller="Payment" asp-action="Purchase"><i class="fas fa-credit-card"></i> Nạp tiền</a></li>
-                                <li><a class="dropdown-item" asp-area="Company" asp-controller="Payment" asp-action="ListHistoryPayment"><i class="fas fa-history"></i> Lịch sử nạp</a></li>
-                            }
-                            <li class="dropdown-item">
-                                <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                                    <button type="submit" class="btn btn-warning">Đăng xuất</button>
-                                </form>
-                            </li>
+                    </ul>
+                }
+                else
+                {
+                    <ul class="dropdown-menu mochi-dropdown-menu" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Trang quản lý</a></li>
+                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Profile" asp-action="Index"><i class="fas fa-user-tie"></i> Profile</a></li>
+                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ViewPost"><i class="fas fa-list"></i> Quản lý tuyển dụng</a></li>
+                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ListCompany"><i class="fas fa-building"></i> Nhà tuyển dụng</a></li>
+                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ListUser"><i class="fas fa-users"></i> Người dùng</a></li>
+                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ThongKe"><i class="fas fa-chart-pie"></i> Thống kê</a></li>
+                        <li class="dropdown-item">
+                            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                <button type="submit" class="btn btn-warning">Đăng xuất</button>
+                            </form>
+                        </li>
 
-                        </ul>
-                    }
-                    else
-                    {
-                        <ul class="dropdown-menu mochi-dropdown-menu" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Trang quản lý</a></li>
-                            <li><a class="dropdown-item" asp-area="Admin" asp-controller="Profile" asp-action="Index"><i class="fas fa-user-tie"></i> Profile</a></li>
-                            <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ViewPost"><i class="fas fa-list"></i> Quản lý tuyển dụng</a></li>
-                            <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ListCompany"><i class="fas fa-building"></i> Nhà tuyển dụng</a></li>
-                            <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ListUser"><i class="fas fa-users"></i> Người dùng</a></li>
-                            <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="ThongKe"><i class="fas fa-chart-pie"></i> Thống kê</a></li>
-                            <li class="dropdown-item">
-                                <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                                    <button type="submit" class="btn btn-warning">Đăng xuất</button>
-                                </form>
-                            </li>
-
-                        </ul>
-                    }
-                </div>
-            }
-            else
-            {
-                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
-            }
+                    </ul>
+                }
+            </div>
         </li>
     }
     else

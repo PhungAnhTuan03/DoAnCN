@@ -1,7 +1,8 @@
 @model WebTimViecThongMinh.Models.ApplicationUser
 @using WebTimViecThongMinh.Models
 @{
-    ViewData["Title"] = "Thông tin công ty";
+    ViewData["Title"] = $"Việc làm tại {Model.company_name}";
+    ViewData["Description"] = $"Tìm hiểu về {Model.company_name}, địa điểm làm việc và các vị trí đang tuyển trên KingJob.";
     Layout = "~/Views/Shared/_Layout.cshtml";
     var companyJobs = ViewBag.CompanyJobs as IEnumerable<PostJob> ?? Enumerable.Empty<PostJob>();
 }

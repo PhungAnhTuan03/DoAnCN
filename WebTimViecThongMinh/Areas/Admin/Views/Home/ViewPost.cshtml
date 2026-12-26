@@ -15,7 +15,7 @@
 
 <div class="mochi-data-card mochi-card">
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle job-table">
             <thead>
                 <tr>
                     <th>Công ty</th>
@@ -29,7 +29,7 @@
                 @foreach (var postjob in Model)
                 {
                     <tr>
-                        <td>
+                        <td data-label="Công ty">
                             <div class="mochi-row-main">
                                 <img class="mochi-row-avatar" src="@(string.IsNullOrWhiteSpace(postjob.applicationUser?.image_url) ? "/img/hih.png" : postjob.applicationUser.image_url)" alt="@postjob.applicationUser?.company_name">
                                 <div>
@@ -38,10 +38,10 @@
                                 </div>
                             </div>
                         </td>
-                        <td>@postjob.job_name <partial name="_JobStatus" model="postjob.Availability" /></td>
-                        <td>@(postjob.job_Location?.province_name ?? "Chưa cập nhật")</td>
-                        <td>@string.Format("{0:dd/MM/yyyy}", postjob.create_at)</td>
-                        <td>
+                        <td data-label="Tên công việc">@postjob.job_name <partial name="_JobStatus" model="postjob.Availability" /></td>
+                        <td data-label="Địa điểm">@(postjob.job_Location?.province_name ?? "Chưa cập nhật")</td>
+                        <td data-label="Đăng ngày">@string.Format("{0:dd/MM/yyyy}", postjob.create_at)</td>
+                        <td data-label="Thao tác">
                             <div class="mochi-action-group">
                                 <a class="btn mochi-btn-soft btn-sm" href="/Admin/Home/Details/@postjob.Id">Chi tiết</a>
                                 <form asp-action="Delete" asp-route-id="@postjob.Id" method="post" class="m-0"

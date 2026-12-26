@@ -47,6 +47,33 @@
             <div class="val fw-normal job-message">@(!string.IsNullOrWhiteSpace(Model.cover_letter) ? Model.cover_letter : "Ứng viên chưa gửi thư giới thiệu.")</div>
         </div>
 
+        <section class="kj-stage my-3">
+            <h2 class="h5" id="company-stage">Trạng thái · @Model.Stage.Label()</h2>
+            @if (Model.Stage == HiringStage.Interview)
+            {
+                <p>Lịch phỏng vấn lúc @Model.InterviewAt?.ToString("HH:mm dd/MM/yyyy") (giờ Việt Nam)</p>
+            }
+            @if (Model.Stage.Next().Length > 0)
+            {
+                <form asp-action="Advance" asp-route-id="@Model.Id" method="post" id="stage-form">
+                    <label for="stage">Chuyển hồ sơ sang</label>
+                    <select name="stage" id="stage" class="form-select my-2" required>
+                        <option value="">Chọn bước tiếp theo</option>
+                        @foreach (var next in Model.Stage.Next())
+                        {
+                            <option value="@next">@next.Label()</option>
+                        }
+                    </select>
+                    @if (Model.Stage == HiringStage.Screening)
+                    {
+                        <label for="interviewAt">Giờ phỏng vấn tại Việt Nam (khi mời phỏng vấn)</label>
+                        <input type="datetime-local" id="interviewAt" name="interviewAt" class="form-control my-2">
+                        @Html.ValidationMessage("interviewAt", new { @class = "text-danger" })
+                    }
+                    <button type="submit" class="btn mochi-btn">Cập nhật và báo ứng viên</button>
+                </form>
+            }
+        </section>
         <form asp-area="Company" asp-controller="Home" asp-action="UpdateFeedback" method="post" class="mochi-form-card p-0">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" name="id" value="@Model.Id" />
@@ -97,6 +124,12 @@
         pdfContainer?.setAttribute('aria-hidden', 'true');
         if (pdfFrame) {
             pdfFrame.src = '';
+            fetch(location.href, { cache: 'no-store', redirect: 'error' })
+                .then(r => r.ok ? r.text() : '')
+                .then(html => {
+                    const stage = new DOMParser().parseFromString(html, 'text/html').getElementById('company-stage');
+                    if (stage) document.getElementById('company-stage').textContent = stage.textContent;
+                }).catch(() => {});
         }
     });
 </script>

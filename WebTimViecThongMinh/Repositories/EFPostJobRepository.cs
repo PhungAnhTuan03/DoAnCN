@@ -61,7 +61,7 @@ namespace WebTimViecThongMinh.Repositories
         }
 
 
-        public async Task<PostJob> GetByIdAsync(int id)
+        public async Task<PostJob?> GetByIdAsync(int id)
         {
             return await _context.post_Jobs
                 .Include(b => b.job_Location)
@@ -70,6 +70,7 @@ namespace WebTimViecThongMinh.Repositories
                 .Include(b => b.applyJobs)
                 .Include(b => b.applicationUser)
                 .Include(b => b.post_Job_Images)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(b => b.Id == id);
         }
 

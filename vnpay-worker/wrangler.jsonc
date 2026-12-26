@@ -1,0 +1,18 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "kingjob-vnpay-sandbox",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": {
+		"enabled": false
+	},
+	"upload_source_maps": false,
+	"kv_namespaces": [
+		{
+			"binding": "RECEIPTS",
+			"id": "4ad9af1645fd49b8b840559787f0b715"
+		}
+	]
+}

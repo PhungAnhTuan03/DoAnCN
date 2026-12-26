@@ -7,7 +7,7 @@ namespace WebTimViecThongMinh.Repositories
     {
         Task<IEnumerable<ApplicationUser>> GetAllAsync();
         Task<IEnumerable<ApplicationUser>> GetAllCompanyAsync();
-        Task<ApplicationUser> GetByIdAsync(string id);
+        Task<ApplicationUser?> GetByIdAsync(string id);
         Task DeleteAsync(string id);
         Task<int> CountUsersAsync();
         Task<int> CountUsersInRoleNTDAsync();

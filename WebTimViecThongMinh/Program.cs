@@ -7,6 +7,7 @@ using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
 using WebTimViecThongMinh.Repositories;
 using WebTimViecThongMinh.Services.Vnpay;
+using WebTimViecThongMinh.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +44,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     .AddDefaultTokenProviders();
 
 
+builder.Services.AddSingleton<SearchMetadata>();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<HiringUpdates>();
 builder.Services.AddScoped<ILocationRepository, EFLocationRepository>();
 builder.Services.AddScoped<IExperienceRepository, EFExperienceRepository>();
 builder.Services.AddScoped<IMajorRepository, EFMajorRepository>();
@@ -83,7 +87,8 @@ builder.Services.Configure<FormOptions>(options =>
 //Cau hình session
 var app = builder.Build();
 
-if (string.IsNullOrWhiteSpace(app.Configuration["Vnpay:HashSecret"]))
+if (app.Services.GetRequiredService<PaymentUi>().Enabled &&
+    string.IsNullOrWhiteSpace(app.Configuration["Vnpay:HashSecret"]))
     app.Logger.LogWarning("VNPay is disabled. Configure Vnpay:HashSecret for {Environment}.", app.Environment.EnvironmentName);
 
 await using (var scope = app.Services.CreateAsyncScope())
@@ -103,7 +108,15 @@ else
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// Local HTTP-only launches have no HTTPS destination.
+if (!app.Environment.IsDevelopment() ||
+    !string.IsNullOrWhiteSpace(app.Configuration["HTTPS_PORT"]) ||
+    !string.IsNullOrWhiteSpace(app.Configuration["HTTPS_PORTS"]) ||
+    app.Configuration["urls"]?.Split(';', StringSplitOptions.TrimEntries)
+        .Any(url => url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) == true)
+{
+    app.UseHttpsRedirection();
+}
 // Old CVs are served only through the application ownership check.
 app.Use(async (context, next) =>
 {
@@ -148,6 +161,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 
+app.MapHub<HiringHub>("/hiring-hub");
 app.MapRazorPages();
 
 app.Run();

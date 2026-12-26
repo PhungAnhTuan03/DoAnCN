@@ -13,7 +13,7 @@ namespace WebTimViecThongMinh.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20241130010136_update-databasenew")]
-    partial class updatedatabasenew
+    partial class UpdateDatabaseNew
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

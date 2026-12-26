@@ -1,0 +1,20 @@
+@if (User.IsInRole("User") || User.IsInRole("Company"))
+{
+    var target = User.IsInRole("Company") ? "/Company/Home/DetailsApplyJob/" : "/User/Home/DetailsApply/";
+    <div class="kj-inbox" data-target="@target">
+        <button class="kj-bell" type="button" aria-label="Thông báo" aria-expanded="false" aria-controls="kj-notices">
+            <i class="far fa-bell" aria-hidden="true"></i><b hidden></b>
+        </button>
+        <section id="kj-notices" hidden aria-label="Thông báo tuyển dụng">
+            <form method="post" action="/inbox/read">
+                @Html.AntiForgeryToken()
+                <strong>Thông báo</strong>
+                <button type="submit" hidden>Đánh dấu đã đọc</button>
+            </form>
+            <div class="kj-items">Đang tải…</div>
+        </section>
+        <div role="status" class="kj-toast" hidden></div>
+    </div>
+    <script defer src="~/vendor/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script defer src="~/js/inbox.js" asp-append-version="true"></script>
+}

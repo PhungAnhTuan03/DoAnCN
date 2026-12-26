@@ -14,6 +14,7 @@ namespace WebTimViecThongMinh.Data
         {
         }
         public DbSet<ApplicationUser> company_name {  get; set; }
+        public DbSet<HiringNotice> HiringNotices { get; set; }
         public DbSet<ApplyJob> apply_Jobs { get; set; }
         public DbSet<UserImage> company_image { get; set; }
         public DbSet<Education> educations { get; set; }
@@ -32,6 +33,8 @@ namespace WebTimViecThongMinh.Data
         {
             base.OnModelCreating(builder);
 
+            builder.Entity<ApplyJob>().Property(a => a.Stage).IsConcurrencyToken();
+            builder.Entity<HiringNotice>().HasIndex(n => new { n.Recipient, n.Id });
             builder.Entity<ApplyJob>().HasIndex(a => a.applicationUserId);
             builder.Entity<ApplyJob>()
                 .HasIndex(a => new { a.applicationUserId, a.post_JobId })

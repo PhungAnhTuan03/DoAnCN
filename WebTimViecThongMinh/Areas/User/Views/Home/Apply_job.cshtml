@@ -30,6 +30,18 @@
                     <label asp-for="url_cv">Chọn CV (PDF, tối đa 10 MB)</label>
                     <input type="file" accept=".pdf,application/pdf" asp-for="url_cv" class="form-control bg-white" required>
                     <span asp-validation-for="url_cv" class="text-danger"></span>
+                    <div class="fit-panel">
+                        <button type="button" class="btn mochi-btn-soft" id="check-fit" data-url="@Url.Action("Match", new { id = job.Id })">
+                            <i class="fas fa-file-alt me-1"></i> Chấm thử CV
+                        </button>
+                        <small>So kỹ năng trong 10 trang đầu với yêu cầu của tin. Điểm chỉ để bạn tham khảo. Chấm thử không lưu CV và không gửi đơn.</small>
+                        <div id="fit-report" role="status"></div>
+                        <details class="mt-2">
+                            <summary>Cách tính điểm</summary>
+                            <small>KingJob đối chiếu cụm kỹ năng trong tin với văn bản PDF. Kỹ năng ít gặp trong tối đa 500 tin đang tuyển có trọng số cao hơn. Lặp từ không tăng điểm. Điểm tương đồng không phải xác suất trúng tuyển.</small>
+                        </details>
+                    </div>
+                    <script defer src="~/js/match.js" asp-append-version="true"></script>
                 </div>
                 <div class="col-12">
                     <label asp-for="cover_letter">Thư giới thiệu</label>

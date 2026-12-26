@@ -5,7 +5,7 @@
 namespace WebTimViecThongMinh.Migrations
 {
     /// <inheritdoc />
-    public partial class addidentity : Migration
+    public partial class AddIdentity : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

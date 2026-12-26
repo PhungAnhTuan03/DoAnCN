@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using iTextSharp.text.pdf;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +14,7 @@ namespace WebTimViecThongMinh.Areas.User.Controllers;
 [Area("User")]
 [Authorize(Roles = SD.Role_User)]
 public class HomeController(ApplicationDbContext context, IPostJobRepository posts,
-    UserManager<ApplicationUser> users, IApplyJobRepository applications, CvStorage storage) : Controller
+    UserManager<ApplicationUser> users, IApplyJobRepository applications, CvStorage storage, HiringUpdates updates) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> ListApply()
@@ -32,6 +31,9 @@ public class HomeController(ApplicationDbContext context, IPostJobRepository pos
         var user = await users.GetUserAsync(User);
         if (application == null || user == null || application.applicationUserId != user.Id)
             return NotFound();
+        ViewBag.History = await context.HiringNotices.AsNoTracking()
+            .Where(n => n.ApplicationId == id && n.Recipient == user.Id && n.Stage != null)
+            .OrderBy(n => n.Id).ToListAsync();
         ViewBag.InfoUser = user;
         return View(application);
     }
@@ -80,7 +82,7 @@ public class HomeController(ApplicationDbContext context, IPostJobRepository pos
             ModelState.AddModelError(nameof(application.Email), "Vui lòng nhập email hợp lệ.");
         if (string.IsNullOrEmpty(application.cover_letter))
             ModelState.AddModelError(nameof(application.cover_letter), "Vui lòng nhập thư giới thiệu.");
-        if (url_cv == null || !IsValidPdf(url_cv))
+        if (url_cv == null || !CvMatcher.TryRead(url_cv, false, out _))
             ModelState.AddModelError(nameof(url_cv), "Hãy chọn tệp PDF đọc được, có ít nhất một trang và tối đa 10 MB.");
         if (!ModelState.IsValid || url_cv == null) return View(application);
 
@@ -104,7 +106,19 @@ public class HomeController(ApplicationDbContext context, IPostJobRepository pos
 
         try
         {
+            // Serialize only submissions for this candidate and job before inserting.
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            existing = await context.apply_Jobs
+                .FromSqlInterpolated($"SELECT * FROM [apply_Jobs] WITH (UPDLOCK, HOLDLOCK) WHERE [applicationUserId] = {userId} AND [post_JobId] = {id}")
+                .Select(a => (int?)a.Id).SingleOrDefaultAsync();
+            if (existing != null)
+            {
+                storage.RemoveUpload(application.url_cv);
+                return RedirectToAction(nameof(DetailsApply), new { id = existing });
+            }
+            updates.Queue(application, application.application_userId, "Có hồ sơ ứng tuyển mới");
             await applications.AddAsync(application);
+            await transaction.CommitAsync();
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
@@ -119,22 +133,25 @@ public class HomeController(ApplicationDbContext context, IPostJobRepository pos
             storage.RemoveUpload(application.url_cv);
             throw;
         }
+        await updates.PublishAsync(application.application_userId);
         return RedirectToAction(nameof(ListApply));
     }
 
-    private static bool IsValidPdf(IFormFile file)
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(11 * 1024 * 1024)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Match(int id, IFormFile? url_cv)
     {
-        if (file.Length is <= 0 or > 10 * 1024 * 1024 ||
-            !Path.GetExtension(file.FileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return false;
-        try
-        {
-            using var stream = file.OpenReadStream();
-            using var reader = new PdfReader(stream);
-            return reader.NumberOfPages > 0;
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            return false;
-        }
+        var job = await context.post_Jobs.AsNoTracking().FirstOrDefaultAsync(j => j.Id == id);
+        if (job == null || !job.AcceptsApplications) return NotFound();
+        if (url_cv == null || !CvMatcher.TryRead(url_cv, true, out var text))
+            return BadRequest("Vui lòng chọn PDF đọc được, tối đa 10 MB.");
+        if (string.IsNullOrWhiteSpace(text))
+            return UnprocessableEntity("Không tìm thấy văn bản trong CV. Hãy thử bản PDF có thể sao chép chữ.");
+        var corpus = await context.post_Jobs.AsNoTracking()
+            .Where(j => j.is_active == 1 && j.required_skill != null &&
+                (j.apply_date == null || j.apply_date >= DateTime.Today))
+            .OrderByDescending(j => j.Id).Take(500).Select(j => j.required_skill).ToListAsync();
+        var match = CvMatcher.Compare(text, job.required_skill, corpus);
+        return match == null ? UnprocessableEntity("Tin chưa có danh sách kỹ năng để đối chiếu.") : Json(match);
     }
 }

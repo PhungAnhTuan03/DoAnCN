@@ -5,6 +5,8 @@ namespace WebTimViecThongMinh.Models
     public class ApplyJob
     {
         public int Id { get; set; }
+        public HiringStage Stage { get; set; }
+        public DateTime? InterviewAt { get; set; }
         public string? url_cv { get; set; }
         public string? cover_letter { get; set; }
         public string? Feedback { get; set; }

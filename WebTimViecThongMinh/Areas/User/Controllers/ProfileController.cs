@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
+using WebTimViecThongMinh.Services;
 using WebTimViecThongMinh.Repositories;
 
 namespace WebTimViecThongMinh.Areas.User.Controllers
@@ -76,60 +77,29 @@ namespace WebTimViecThongMinh.Areas.User.Controllers
             return await EducationForm(education);
         }
 
-        // POST: Company/Home/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateProfile(string id, [Bind("fullname, date_of_birth, hard_skills, soft_skills, mobile_no, introduce_yourself, address, poisition_user")] ApplicationUser user, IFormFile image_url)
+        public async Task<IActionResult> UpdateProfile(string id, [Bind("fullname,mobile_no,introduce_yourself,address,poisition_user")] ApplicationUser input, IFormFile? image_url)
         {
-            var find_user = await _userManager.GetUserAsync(User);
-            if (find_user != null && id != find_user.Id)
+            var profile = await _userManager.GetUserAsync(User);
+            if (profile == null || id != profile.Id) return NotFound();
+
+            await ProfileImage.UpdateAsync(profile, image_url, ModelState);
+            if (!ModelState.IsValid) return View(profile);
+
+            profile.fullname = input.fullname;
+            profile.mobile_no = input.mobile_no;
+            profile.introduce_yourself = input.introduce_yourself;
+            profile.address = input.address;
+            profile.poisition_user = input.poisition_user;
+            profile.update_at = DateTime.Now;
+            var result = await _userManager.UpdateAsync(profile);
+            if (!result.Succeeded)
             {
-                return NotFound();
+                foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+                return View(profile);
             }
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    if (ModelState.IsValid)
-                    {
-                        if (user != null && find_user != null)
-                        {
-                            if (image_url != null && IsImageFile(image_url) && IsFileSizeValid(image_url))
-                            {
-                                // Lưu hình ảnh đại diện
-                                find_user.image_url = await SaveImage(image_url);
-                                var major = await _majorRepository.GetAllAsync();
-                                var education = await _educationRepository.GetAllAsync();
-                                var university = await _universityRepository.GetAllAsync();
-                                ViewBag.Major = new SelectList(major, "Id", "major_name");
-                                ViewBag.University = new SelectList(university, "Id", "university_name");
-                            }
-                            else
-                            {
-                                ModelState.AddModelError("ImageUrl", "Vui lòng chọn một tệp hình ảnh hợp lệ và có kích thước nhỏ hơn 5MB.");
-                            }
-                            find_user.fullname = user.fullname;
-                            find_user.date_of_birth = user.date_of_birth;
-                            find_user.mobile_no = user.mobile_no;
-                            find_user.hard_skills = user.hard_skills;
-                            find_user.address = user.address;
-                            find_user.poisition_user = user.poisition_user;
-                            find_user.soft_skills = user.soft_skills;
-                            find_user.introduce_yourself = user.introduce_yourself;
-                            find_user.update_at = DateTime.Now;
-                            await _userManager.UpdateAsync(find_user);
-                        }
-                    }
-                }
-                catch
-                {
-                    return NotFound();
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(find_user);
+            return RedirectToAction(nameof(Index));
         }
 
 
@@ -185,40 +155,5 @@ namespace WebTimViecThongMinh.Areas.User.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private bool IsImageFile(IFormFile file)
-        {
-            // Kiểm tra phần mở rộng của file có phải là ảnh hay không
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-            return allowedExtensions.Contains(fileExtension);
-        }
-
-        //Hàm lưu ảnh
-        private async Task<string> SaveImage(IFormFile image)
-        {
-            try
-            {
-                //đảm bảo tên ảnh là duy nhất khi up
-                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(image.FileName);
-                var savePath = Path.Combine("wwwroot/img", fileName); // Thay đổi đường dẫn theo cấu hình của bạn
-                using (var fileStream = new FileStream(savePath, FileMode.Create))
-                {
-                    await image.CopyToAsync(fileStream);
-                }
-                return "/img/" + fileName;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-                return null;
-            }
-        }
-
-        private bool IsFileSizeValid(IFormFile file)
-        {
-            // Kiểm tra kích thước file không vượt quá 10MB
-            var maxSize = 10 * 1024 * 1024; // 10MB
-            return file.Length <= maxSize;
-        }
     }
 }

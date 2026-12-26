@@ -12,6 +12,7 @@ using WebTimViecThongMinh.Data;
 using WebTimViecThongMinh.Models;
 using WebTimViecThongMinh.Repositories;
 using WebTimViecThongMinh.Services.Vnpay;
+using WebTimViecThongMinh.Services;
 
 namespace WebTimViecThongMinh.Areas.Company.Controllers
 {
@@ -29,6 +30,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
         private readonly IApplyJobRepository _apply_job;
         private readonly IVnPayRepository _vpnPayRepository;
         private readonly PaymentUi _paymentUi;
+        private readonly HiringUpdates _updates;
 
         public HomeController(ApplicationDbContext context,
             ILocationRepository locationRepository,
@@ -36,7 +38,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             IMajorRepository major,
             IPostJobRepository post_job,
             IVnPayRepository vpnPayRepository,
-            PaymentUi paymentUi,
+            PaymentUi paymentUi, HiringUpdates updates,
             UserManager<ApplicationUser> userManager,
             IApplyJobRepository apply_job)
         {
@@ -49,6 +51,7 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
             _apply_job = apply_job;
             _vpnPayRepository = vpnPayRepository;
             _paymentUi = paymentUi;
+            _updates = updates;
         }
 
         private bool IsImageFile(IFormFile file)
@@ -166,6 +169,25 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
         }
 
 
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Advance(int id, HiringStage stage, DateTime? interviewAt)
+        {
+            var job = await _apply_job.GetByIdAsync(id);
+            var owner = _userManager.GetUserId(User);
+            if (owner == null || job?.application_userId != owner || job.post_Job?.applicationUserId != owner)
+                return NotFound();
+            if (!ModelState.IsValid || !job.Stage.Next().Contains(stage))
+                return BadRequest("Trạng thái không hợp lệ.");
+            if (stage == HiringStage.Interview && (interviewAt == null || interviewAt <= DateTime.UtcNow.AddHours(7)))
+            {
+                ModelState.AddModelError("interviewAt", "Chọn thời gian phỏng vấn trong tương lai.");
+                return View("DetailsApplyJob", job);
+            }
+            if (!await _updates.AdvanceAsync(job, stage, interviewAt))
+                return Conflict("Hồ sơ vừa thay đổi. Vui lòng tải lại trang.");
+            return RedirectToAction(nameof(DetailsApplyJob), new { id });
+        }
 
         public async Task<IActionResult> DetailsApplyJob(int id)
         {
@@ -319,7 +341,10 @@ namespace WebTimViecThongMinh.Areas.Company.Controllers
 
             applyjob.Feedback = feedback;
             applyjob.update_at = DateTime.Now;
-            await _apply_job.UpdateAsync(applyjob);
+            _updates.Queue(applyjob, applyjob.applicationUserId, "Nhà tuyển dụng đã gửi phản hồi");
+            try { await _apply_job.UpdateAsync(applyjob); }
+            catch (DbUpdateConcurrencyException) { return Conflict("Hồ sơ vừa thay đổi. Vui lòng tải lại trang."); }
+            await _updates.PublishAsync(applyjob.applicationUserId);
             return RedirectToAction("ViewListApplyJob", "Home", new { area = "Company" });
 
         }

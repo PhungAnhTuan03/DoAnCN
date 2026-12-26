@@ -8,7 +8,7 @@ namespace WebTimViecThongMinh.Repositories
         Task<IEnumerable<PostJob>> GetAllAsync();
         Task<IEnumerable<PostJob>> GetAllByCompanyIdAsync(string id);
         Task<List<PostJob>> GetRelatedAsync(PostJob source);
-        Task<PostJob> GetByIdAsync(int id);
+        Task<PostJob?> GetByIdAsync(int id);
         Task<int> CountAllPostByIdCompany(string idCompany);
         Task<int> CountAllPostByAdmin();
         Task AddAsync(PostJob post_Job);

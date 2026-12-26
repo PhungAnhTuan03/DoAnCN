@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using WebTimViecThongMinh.Models;
+using WebTimViecThongMinh.Services;
 
 namespace WebTimViecThongMinh.Areas.Admin.Controllers;
 
@@ -24,20 +25,9 @@ public class ProfileController(UserManager<ApplicationUser> users, SignInManager
             !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(input.Email))
             ModelState.AddModelError("Email", "Email không hợp lệ.");
 
-        var extension = Path.GetExtension(image_url?.FileName)?.ToLowerInvariant();
-        if (image_url != null && (extension is not (".jpg" or ".jpeg" or ".png" or ".gif")
-            || image_url.Length is <= 0 or > 5242880))
-            ModelState.AddModelError("image_url", "Chọn ảnh JPG, PNG hoặc GIF tối đa 5 MB.");
+        await ProfileImage.UpdateAsync(admin, image_url, ModelState);
         if (!ModelState.IsValid) return View(admin);
 
-        if (image_url != null)
-        {
-            var fileName = Guid.NewGuid().ToString("N") + extension;
-            Directory.CreateDirectory("wwwroot/img");
-            await using var stream = System.IO.File.Create(Path.Combine("wwwroot/img", fileName));
-            await image_url.CopyToAsync(stream);
-            admin.image_url = "/img/" + fileName;
-        }
         admin.fullname = input.fullname;
         admin.mobile_no = input.mobile_no;
         if (!string.Equals(admin.Email, input.Email, StringComparison.OrdinalIgnoreCase))
